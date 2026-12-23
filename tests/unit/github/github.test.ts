@@ -1,5 +1,8 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { atualizar, extrairRepo, serializar, type Cache } from '../../../scripts/github';
+import { atualizar, descobrirRepos, extrairRepo, serializar, type Cache } from '../../../scripts/github';
 import { lerGithub, lerGithubDe } from '../../../src/lib/github';
 
 const R = 'dono/repo';
@@ -108,6 +111,30 @@ describe('utilitários', () => {
     expect(extrairRepo('---\ngithubRepo: "[PENDENTE]"\n---\n')).toBeUndefined();
     expect(extrairRepo('---\ntitulo: x\n---\n')).toBeUndefined();
   });
+  it('projeto sem githubRepo (ex.: repositório privado) fica fora, sem warning e sem chamar a API', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'github-'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await writeFile(join(dir, 'privado.mdx'), '---\nslug: privado\n---\n');
+      expect(await descobrirRepos(dir)).toEqual([]);
+      await writeFile(join(dir, 'publico.mdx'), "---\nslug: publico\ngithubRepo: 'a/b'\n---\n");
+      expect(await descobrirRepos(dir)).toEqual(['a/b']);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+      await rm(dir, { recursive: true });
+    }
+    const [f, l] = [fetchOk(), log()];
+    expect(await atualizar({ repos: [], fetch: f, cacheAnterior: {}, log: l, agora })).toEqual({});
+    expect(f).not.toHaveBeenCalled();
+    expect(l.warn).not.toHaveBeenCalled();
+  });
+  it('um repositório que a API não devolve não afeta os outros', async () => {
+    const ok = fetchOk();
+    const f = vi.fn(async (u: string, i?: RequestInit) => (u.includes('dono/privado') ? json({}, 404) : ok(u, i)));
+    const r = await atualizar({ repos: ['dono/privado', R], fetch: f, cacheAnterior: {}, log: log(), agora });
+    expect(Object.keys(r)).toEqual([R]);
+  });
   it('serializar ordena chaves', () => {
     const s = serializar({ b: cache[R]!, a: cache[R]! });
     expect(s.indexOf('"a"')).toBeLessThan(s.indexOf('"b"'));
@@ -118,6 +145,17 @@ describe('lerGithub', () => {
   it('repo ausente → undefined', () => {
     expect(lerGithub('nao/existe')).toBeUndefined();
     expect(lerGithubDe({}, R)).toBeUndefined();
+  });
+  it('entrada malformada → undefined, sem data inválida', () => {
+    const boa = cache[R]!;
+    for (const ruim of [null, 'x', {}, { ...boa, url: undefined }, { ...boa, ultimoCommit: 'ontem' }])
+      expect(lerGithubDe({ [R]: ruim }, R)).toBeUndefined();
+    expect(lerGithubDe({ [R]: { ...boa, buscadoEm: undefined } }, R)).toBeUndefined();
+    expect(lerGithubDe({ [R]: { ...boa, linguagens: null } }, R)?.linguagens).toEqual({});
+  });
+  it('linguagem só entra com número finito e não negativo', () => {
+    const linguagens = { Go: 1, CSS: 0, A: -1, B: Number.NaN, C: Number.POSITIVE_INFINITY, D: '5', E: null };
+    expect(lerGithubDe({ [R]: { ...cache[R]!, linguagens } }, R)?.linguagens).toEqual({ Go: 1, CSS: 0 });
   });
   it('datas viram Date', () => {
     const g = lerGithubDe(cache, R)!;

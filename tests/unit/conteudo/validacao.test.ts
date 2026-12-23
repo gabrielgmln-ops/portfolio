@@ -18,15 +18,10 @@ describe('regras de validação', () => {
     expect(ok({ status: 'concluido' })).toBe(false);
     expect(ok({ status: 'concluido', resultado: 'r' })).toBe(false);
   });
-  it('regra 3: arcano ausente ou fora da tabela falha', () => {
-    expect(ok({ arcano: undefined })).toBe(false);
-    expect(ok({ arcano: 'papa' })).toBe(false);
-  });
-  it('regra 4: arcano ou slug duplicado falha', () => {
-    const a = { id: 'a', data: dados({ slug: 'a', arcano: 'mago' }) };
-    expect(validarColecao([a, { id: 'b', data: dados({ slug: 'b', arcano: 'sol' }) }])).toEqual([]);
-    expect(validarColecao([a, { id: 'b', data: dados({ slug: 'b', arcano: 'mago' }) }])).toHaveLength(1);
-    expect(validarColecao([a, { id: 'b', data: dados({ slug: 'a', arcano: 'sol' }) }])).toHaveLength(1);
+  it('regra 4: slug duplicado falha', () => {
+    const e = (id: string, slug: string) => ({ id, data: dados({ slug }) });
+    expect(validarColecao([e('a', 'a'), e('b', 'b')])).toEqual([]);
+    expect(validarColecao([e('a', 'a'), e('b', 'a')])).toEqual(['regra 4: slug "a" duplicado em a e b']);
   });
   it('regra 5: [PREENCHER] em qualquer string falha; [PENDENTE] passa', () => {
     expect(ok({ papel: '[PREENCHER]' })).toBe(false);

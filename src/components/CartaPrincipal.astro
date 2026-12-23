@@ -1,0 +1,78 @@
+---
+// O Ás de Espadas: o projeto principal em destaque, com números, stack e o log do teste de concorrência.
+import { getCartaProjeto, type Project } from '../ui/baralho';
+import CartaBaralho from './CartaBaralho.astro';
+import LinksProjeto from './LinksProjeto.astro';
+import LogTransacoes from './LogTransacoes.astro';
+import Numeros from './Numeros.astro';
+
+interface Props {
+  projeto: Project;
+}
+const { projeto } = Astro.props;
+const carta = getCartaProjeto(projeto)?.carta;
+---
+
+<section class="s mesa" id="mao" aria-labelledby="t-mao">
+  <p class="sobretitulo">A carta principal</p>
+  <h2 class="titulo" id="t-mao">
+    {carta?.nome}: <em>{projeto.titulo}</em>
+  </h2>
+  <div class="principal">
+    <div class="principal__carta" data-entra="carta">
+      <CartaBaralho projeto={projeto} tamanho="grande" vt={`carta-${projeto.slug}`} />
+    </div>
+    <div class="principal__dados">
+      {projeto.resumo && <p class="principal__resumo">{projeto.resumo}</p>}
+      {projeto.metricas && <Numeros metricas={projeto.metricas} />}
+      <ul class="fichas" role="list" aria-label="Tecnologias">
+        {projeto.tecnologias.map((t) => (
+          <li class="ficha-chip">{t}</li>
+        ))}
+      </ul>
+      <div class="principal__links">
+        <LinksProjeto projeto={projeto} estudo />
+      </div>
+    </div>
+    <div class="principal__log">
+      <LogTransacoes />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* global de propósito: ver LogTransacoes.astro */
+  .principal {
+    display: grid;
+    gap: 2.25rem;
+    margin-top: 1.75rem;
+    padding: clamp(1.25rem, 3.5vw, 2.5rem);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--painel);
+  }
+  .principal__carta {
+    justify-self: center;
+  }
+  .principal__dados,
+  .principal__log {
+    min-width: 0;
+  }
+  .principal__resumo {
+    margin: 0;
+    color: var(--texto-2);
+  }
+  .principal__links {
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 48rem) {
+    .principal {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 2.75rem;
+      align-items: start;
+    }
+    .principal__log {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

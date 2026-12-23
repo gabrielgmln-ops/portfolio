@@ -4,7 +4,6 @@ slug: operacao-cofre
 ordem: 3
 status: concluido
 trilha: [cyber, bancos]
-arcano: sacerdotisa
 resumo: 'Auditoria AppSec da própria Ledger API em 5 classes de vulnerabilidade: 2 falhas altas corrigidas, cada uma com teste que prova a correção.'
 papel: 'Projeto individual de estudo, desenvolvido com assistência de IA: eu defino requisitos, reviso e estudo o código, testo, documento e publico.'
 tecnologias:
@@ -49,7 +48,7 @@ destaque: secundario
 plataforma: bank-platform
 estudoDeCaso: true
 ano: 2026
-atualizadoEm: 2026-10-29
+atualizadoEm: 2026-12-23
 changelog:
   - data: 2026-10-26
     texto: 'Relatório AppSec concluído; 44 testes, 0 falhas.'
@@ -83,7 +82,7 @@ Cinco classes de vulnerabilidade, analisadas no código. Onde já estava seguro,
 ## Testes
 
 - Um teste por classe: `InjecaoSqlTest`, `ControleDeAcessoIdorTest`, `ForcaBrutaLoginTest`, `RespostaErroSegurancaTest` e os testes de concorrência que já existiam.
-- `./mvnw -B verify`: 44 testes, 0 falhas, cobertura ≥ 80%.
+- `./mvnw -B verify`, em 26/10/2026: 44 testes, 0 falhas, cobertura ≥ 80%.
 
 ## Resultado
 
@@ -92,8 +91,8 @@ Duas falhas altas corrigidas (IDOR e força bruta), cada uma com teste que prova
 ## Limitações
 
 - Escopo restrito ao ambiente local e a dados sintéticos.
-- A demo pública da Ledger API ainda roda a versão anterior, sem autenticação.
+- A demonstração pública no Render já roda a versão com as correções e recusa acesso sem login (401 na conferência de 23/12/2026), mas ainda não tem usuário de teste.
 
 ## Próximos passos
 
-- Publicar a versão endurecida da Ledger API.
+- Criar usuários de teste na demonstração pública.

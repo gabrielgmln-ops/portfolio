@@ -1,6 +1,6 @@
 ---
-// Pílulas de um projeto: Estudo de caso (opcional), Código (repo) e Demo. Externos indicados.
-import type { Project } from '../lib/conteudo';
+// Botões de um projeto: estudo de caso (opcional), código e demo, só quando o link existe.
+import type { Project } from '../ui/baralho';
 
 interface Props {
   projeto: Project;
@@ -8,36 +8,29 @@ interface Props {
 }
 const { projeto, estudo = false } = Astro.props;
 const naRender = projeto.demo?.includes('onrender.com') ?? false;
+// Sem repositório nem demo, mas com telas publicadas: é um sistema real de código fechado.
+// O portfólio também não tem link, mas não tem telas, então não cai aqui.
+const privado = !projeto.repo && !projeto.demo && !!projeto.imagens?.length;
 ---
 
-<div class="links">
-  {estudo && (
-    <a class="pilula pilula--cheia magnetico" href={`/projetos/${projeto.slug}`}>
-      Estudo de caso
-    </a>
-  )}
-  {projeto.repo && (
-    <a class="pilula magnetico" href={projeto.repo} rel="noopener">
-      Código{' '}
-      <span class="externo" aria-hidden="true">
-        ↗
-      </span>
-      <span class="sr-only">(GitHub, site externo)</span>
-    </a>
-  )}
-  {projeto.demo && (
-    <a
-      class="pilula magnetico"
-      href={projeto.demo}
-      rel="noopener"
-      title={naRender ? 'Hospedada no Render: pode demorar alguns segundos para acordar' : undefined}
-    >
-      Demo{' '}
-      <span class="externo" aria-hidden="true">
-        ↗
-      </span>
-      <span class="sr-only">(site externo)</span>
-    </a>
-  )}
-</div>
+{(estudo || projeto.repo || projeto.demo) && (
+  <div class="links">
+    {estudo && (
+      <a class="botao botao--cheio" href={`/projetos/${projeto.slug}`}>
+        Ver estudo de caso
+      </a>
+    )}
+    {projeto.repo && (
+      <a class="botao" href={projeto.repo} rel="noopener">
+        Código<span class="sr-only"> (GitHub, site externo)</span>
+      </a>
+    )}
+    {projeto.demo && (
+      <a class="botao" href={projeto.demo} rel="noopener">
+        Demo<span class="sr-only"> (site externo)</span>
+      </a>
+    )}
+  </div>
+)}
 {naRender && <p class="nota-pequena">A demo roda no Render e pode demorar alguns segundos para acordar.</p>}
+{privado && <p class="nota-pequena">Código privado: o sistema trata dados pessoais.</p>}

@@ -1,10 +1,9 @@
-// QA do front-end: tema, teclado, redução de movimento, axe e capturas (v7).
+// QA geral do front-end: tema, teclado, redução de movimento e axe. O baralho está em baralho.spec.ts.
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { rotasDoDist } from './rotas';
 
 const rotas = rotasDoDist();
-const CAPTURAS = process.env['CAPTURAS'] === '1';
 
 async function definirTema(page: Page, tema: 'claro' | 'escuro'): Promise<void> {
   await page.addInitScript((t) => localStorage.setItem('tema', t), tema);
@@ -21,8 +20,10 @@ test('alternância de tema troca data-tema, aria-pressed e persiste', async ({ p
   await expect(botao).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
-  const fundo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(fundo).toBe('rgb(243, 243, 239)');
+  await expect(botao).toHaveAttribute('aria-pressed', 'true');
+  await botao.click();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+  await expect(botao).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('Tab percorre a home com foco sempre visível (anel de 2 px)', async ({ page }) => {
@@ -77,41 +78,45 @@ test.describe('redução de movimento', () => {
   }
 });
 
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
 for (const tema of ['escuro', 'claro'] as const) {
-  test.describe(`axe — tema ${tema}`, () => {
-    for (const rota of [...rotas, '/rota-inexistente']) {
-      test(`${rota}`, async ({ browser }) => {
-        // bypassCSP: o axe é injetado como script inline; a CSP do site é testada em site.spec.ts.
-        const ctx = await browser.newContext({ bypassCSP: true, reducedMotion: 'reduce' });
-        const page = await ctx.newPage();
+  test.describe(`axe, tema ${tema}`, () => {
+    // bypassCSP: o axe é injetado como script inline; a CSP do site é testada em site.spec.ts.
+    test.use({ bypassCSP: true, contextOptions: { reducedMotion: 'reduce' } });
+    const violacoes = async (page: Page): Promise<string[]> => {
+      const r = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+      return r.violations.map((v) => `[${v.impact}] ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    };
+    for (const rota of [...rotas, '/rota-inexistente'])
+      test(`${rota}, com as cartas de frente e de verso`, async ({ page }) => {
         await definirTema(page, tema);
         await page.goto(rota, { waitUntil: 'networkidle' });
-        const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-        const graves = r.violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-        expect(graves).toEqual([]);
-        await ctx.close();
+        expect(await violacoes(page)).toEqual([]);
+        const viradas = await page.evaluate(() => {
+          const b = document.querySelectorAll<HTMLElement>('.carta__virar[aria-pressed]');
+          b.forEach((x) => x.click());
+          return b.length;
+        });
+        if (viradas) expect(await violacoes(page)).toEqual([]);
       });
-    }
+    test('tela ampliada', async ({ page }) => {
+      await definirTema(page, tema);
+      await page.goto('/projetos/inscricao-encontros', { waitUntil: 'networkidle' });
+      await page.locator('[data-amplia]').first().click();
+      await expect(page.locator('dialog[open]')).toBeVisible();
+      expect(await violacoes(page)).toEqual([]);
+    });
+    test('diálogo do Coringa e menu abertos', async ({ page }) => {
+      await definirTema(page, tema);
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.locator('#contato .carta__virar').click();
+      await expect(page.locator('dialog[open]')).toBeVisible();
+      expect(await violacoes(page)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => window.scrollTo(0, innerHeight));
+      await page.locator('[data-menu-botao]').click();
+      expect(await violacoes(page)).toEqual([]);
+    });
   });
 }
-
-test.describe('capturas', () => {
-  test.skip(!CAPTURAS, 'rode com CAPTURAS=1');
-  for (const largura of [375, 768, 1440]) {
-    for (const tema of ['escuro', 'claro'] as const) {
-      test(`${largura}px ${tema}`, async ({ browser }) => {
-        const ctx = await browser.newContext({ viewport: { width: largura, height: 900 }, reducedMotion: 'reduce' });
-        const page = await ctx.newPage();
-        await definirTema(page, tema);
-        for (const rota of [...rotas, '/rota-inexistente']) {
-          await page.goto(rota, { waitUntil: 'networkidle' });
-          const nome = rota === '/' ? 'home' : rota.replace(/^\//, '').replace(/\//g, '-');
-          await page.screenshot({ path: `qa/screenshots/${nome}-${largura}-${tema}.png`, fullPage: true });
-        }
-        await ctx.close();
-      });
-    }
-  }
-});

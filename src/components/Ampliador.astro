@@ -1,0 +1,57 @@
+---
+// Diálogo único por página para ver uma tela em tamanho maior. Esc, foco preso e volta do foco vêm do <dialog>.
+// A imagem é criada no clique (scripts/ampliar.ts, carregado no Layout); se não couber, a área rola nos dois sentidos.
+---
+
+<dialog class="ampliador" aria-label="Tela ampliada" data-ampliador>
+  <div class="ampliador__area" role="region" aria-label="Imagem ampliada, com rolagem" tabindex="0"></div>
+  <form method="dialog">
+    <button class="botao" type="submit" autofocus>
+      Fechar
+    </button>
+  </form>
+</dialog>
+
+<style is:global>
+  /* global de propósito: ver LogTransacoes.astro */
+  .ampliador {
+    width: fit-content;
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0.75rem;
+    border: 1px solid var(--ouro);
+    border-radius: var(--raio);
+    background: var(--painel);
+    color: var(--texto);
+    box-shadow: var(--sombra);
+  }
+  .ampliador[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .ampliador::backdrop {
+    background: #06180fcc;
+  }
+  .ampliador__area {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 0.6rem;
+  }
+  /* nunca menor que 60rem na tela larga: no celular, o texto da tela só se lê rolando para o lado */
+  .ampliador__area img {
+    display: block;
+    width: clamp(60rem, 100vw - 3rem, 90rem);
+    max-width: none;
+    height: auto;
+  }
+  .ampliador__area img.em-pe {
+    width: min(30rem, 100vw - 3rem);
+  }
+  .ampliador form {
+    margin: 0;
+    text-align: center;
+  }
+</style>

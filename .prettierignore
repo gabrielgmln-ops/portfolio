@@ -7,3 +7,4 @@ test-results/
 .lighthouseci/
 pnpm-lock.yaml
 src/data/github.json
+.claude/

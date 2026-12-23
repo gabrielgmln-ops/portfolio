@@ -3,6 +3,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const raiz = resolve('dist');
 const porta = Number(process.env.PORT ?? 4321);
@@ -57,6 +58,13 @@ createServer(async (req, res) => {
     f = await arquivo(join(raiz, '404.html'));
   }
   const h = { ...cabecalhos(caminho), 'Content-Type': tipos[extname(f ?? '.html')] ?? 'application/octet-stream' };
+  let corpo = f ? await readFile(f) : Buffer.from('Not found');
+  // A Vercel comprime texto; sem isto o Lighthouse mede o HTML cru, quase dez vezes maior.
+  if (/text|json|xml|svg|javascript/.test(h['Content-Type']) && /gzip/.test(req.headers['accept-encoding'] ?? '')) {
+    corpo = gzipSync(corpo);
+    h['Content-Encoding'] = 'gzip';
+    h['Vary'] = 'Accept-Encoding';
+  }
   res.writeHead(status, h);
-  res.end(f ? await readFile(f) : 'Not found');
+  res.end(corpo);
 }).listen(porta, '127.0.0.1', () => console.log(`servidor de teste em http://127.0.0.1:${porta}`));

@@ -43,8 +43,8 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
     <div class="estudo__corpo">
       {secoes.map((s, i) => (
         <>
-          {i === posCorpo && htmlCorpo && <div class="estudo__mdx" data-revelar set:html={htmlCorpo} />}
-          <section class="estudo__secao" id={s.id} aria-labelledby={`${s.id}-t`} data-revelar>
+          {i === posCorpo && htmlCorpo && <div class="estudo__mdx" set:html={htmlCorpo} />}
+          <section class="estudo__secao" id={s.id} aria-labelledby={`${s.id}-t`}>
             <h2 id={`${s.id}-t`}>{s.titulo}</h2>
             {s.texto && <p>{s.texto}</p>}
             {s.lista && s.lista.length > 0 && (
@@ -58,7 +58,7 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
           </section>
         </>
       ))}
-      {posCorpo === secoes.length && htmlCorpo && <div class="estudo__mdx" data-revelar set:html={htmlCorpo} />}
+      {posCorpo === secoes.length && htmlCorpo && <div class="estudo__mdx" set:html={htmlCorpo} />}
     </div>
   </div>
 )}
@@ -66,6 +66,7 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
 <style>
   .estudo {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* bloco de código largo não estica a página */
     gap: 2rem;
     border-top: 1px solid var(--linha);
     padding-top: clamp(2rem, 5vw, 4rem);
@@ -103,7 +104,7 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
   }
   @media (hover: hover) and (pointer: fine) {
     .estudo__indice a:hover {
-      color: var(--ouro);
+      color: var(--ouro-texto);
     }
   }
   .estudo__corpo {
@@ -121,15 +122,14 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
   .estudo__secao h2,
   .estudo__mdx :global(h2) {
     margin: 2.5rem 0 1rem;
-    font: 300 clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem) / 1.1 var(--serifa);
-    letter-spacing: -0.025em;
+    font: 600 clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem) / 1.15 var(--serifa);
     color: var(--texto);
   }
   .estudo__mdx :global(h2:first-child) {
     margin-top: 0;
   }
   .estudo__mdx :global(h3) {
-    font: 400 1.35rem/1.25 var(--serifa);
+    font: 600 1.25rem/1.25 var(--serifa);
     color: var(--texto);
     margin: 2rem 0 0.75rem;
   }
@@ -137,7 +137,7 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
     color: var(--texto);
   }
   .estudo__mdx :global(a) {
-    color: var(--ouro);
+    color: var(--ouro-texto);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -154,12 +154,13 @@ for (const s of secoes) if (temSlot(s.id)) htmlSlots.set(s.id, await Astro.slots
     padding: 1rem;
     border: 1px solid var(--linha);
     border-radius: 0.5rem;
-    background: var(--fundo-2);
+    background: var(--painel);
     font-size: 0.85rem;
   }
   .estudo__mdx :global(table) {
     display: block;
     overflow-x: auto;
+    margin-block: 1.25rem 1.5rem;
     border-collapse: collapse;
     font-size: 0.9rem;
   }

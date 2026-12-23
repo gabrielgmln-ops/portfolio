@@ -1,0 +1,130 @@
+---
+titulo: 'Sistema de Inscrição para Encontros'
+slug: inscricao-encontros
+ordem: 13
+status: concluido
+trilha: variado
+resumo: 'Sistema de inscrição para encontros de uma organização com várias unidades: CPF único por edição, acesso separado por unidade e cuidado com a LGPD.'
+papel: 'Projeto individual de estudo, desenvolvido com assistência de IA: eu defino requisitos, reviso e estudo o código, testo, documento e publico. Feito para uma organização comunitária.'
+tecnologias:
+  - JavaScript
+  - Vite
+  - Supabase (PostgreSQL, Auth, Edge Functions)
+  - Row Level Security
+  - Deno
+  - Cloudflare Turnstile
+  - Playwright
+  - Vercel
+competencias:
+  - Modelagem e regras no banco
+  - Controle de acesso por linha (RLS)
+  - Privacidade desde o projeto (LGPD)
+  - Validação no servidor
+  - Contrato versionado entre front e back
+  - Testes de ponta a ponta
+prova: 'Duas inscrições simultâneas com o mesmo CPF: uma grava, a outra recebe erro.'
+resultado: 'Na corrida entre duas inscrições com o mesmo CPF, só uma foi gravada; quatro suítes de teste sem falhas'
+medidoEm: 2026-12-23
+metricas:
+  - numero: 965
+    rotulo: 'verificações no banco, 0 falhas (23/12/2026)'
+  - numero: 49
+    rotulo: 'testes da Edge Function, 0 falhas (23/12/2026)'
+  - numero: 27
+    rotulo: 'testes de ponta a ponta, 0 falhas (23/12/2026)'
+  - numero: 23
+    rotulo: 'testes de unidade, 0 falhas (23/12/2026)'
+ficha:
+  - rotulo: 'Linguagem'
+    valor: 'JavaScript sem framework + Vite'
+  - rotulo: 'Banco'
+    valor: 'PostgreSQL (Supabase) com RLS'
+  - rotulo: 'Situação'
+    valor: 'Demonstração, com dados fictícios'
+  - rotulo: 'Código'
+    valor: 'Repositório privado'
+imagens:
+  - src: ../../assets/projetos/inscricao-encontros/1-capa-1280.png
+    alt: 'Página inicial da inscrição, com três passos (escolher a unidade, preencher os dados, receber o protocolo) e o botão "Fazer minha inscrição".'
+    legenda: 'Entrada do site. A inscrição não pede conta.'
+  - src: ../../assets/projetos/inscricao-encontros/4-revisao-1280.png
+    alt: 'Etapa 5 de 5: resumo da ficha com unidade, participante, contatos e endereço, um botão de editar em cada bloco, o CPF parcialmente oculto e a caixa de consentimento.'
+    legenda: 'Revisão antes de confirmar, com dados fictícios.'
+  - src: ../../assets/projetos/inscricao-encontros/8-duplicidades-1280.png
+    alt: 'Alerta de possível duplicidade: duas fichas com o mesmo nome e nascimento em unidades diferentes, lado a lado, com as opções de cancelar uma delas ou marcar que não é a mesma pessoa.'
+    legenda: 'A coordenação geral compara e decide; o sistema não cancela sozinho. Dados fictícios.'
+  - src: ../../assets/projetos/inscricao-encontros/6-painel-unidade-1280.png
+    alt: 'Painel de uma unidade, com totais de inscritos, confirmados, pendentes e menores de 18, um gráfico de inscrições por dia, filtros e a lista de cinco participantes fictícios.'
+    legenda: 'Painel da unidade: cada coordenação vê só os seus inscritos. Dados fictícios.'
+  - src: ../../assets/projetos/inscricao-encontros/2-unidade-375.png
+    alt: 'No celular, etapa 1 de 5: a pergunta "De qual unidade você quer participar?", uma busca, o filtro de inscrições abertas e a lista de unidades, com a Unidade Centro escolhida.'
+    legenda: 'No celular: escolha da unidade. As unidades são fictícias.'
+  - src: ../../assets/projetos/inscricao-encontros/4-revisao-375.png
+    alt: 'No celular, etapa 5 de 5: "Confira antes de confirmar", com unidade, participante e contatos, um botão de editar em cada bloco e o CPF parcialmente oculto.'
+    legenda: 'No celular: revisão antes de confirmar, com dados fictícios.'
+  - src: ../../assets/projetos/inscricao-encontros/5-protocolo-375.png
+    alt: 'No celular, a mensagem "Inscrição feita!", com o número de protocolo em destaque e os botões "Salvar comprovante" e "Falar com a unidade".'
+    legenda: 'No celular: confirmação com o protocolo, de uma inscrição fictícia.'
+stackCurta: 'JavaScript · Supabase'
+linhaIndice: 'CPF único garantido no banco; dado de saúde visível só para a unidade'
+estudoDeCaso: true
+ano: 2026
+atualizadoEm: 2026-12-23
+changelog:
+  - data: 2026-12-23
+    texto: 'Suítes rodadas numa cópia sem acesso ao banco real; telas refeitas com dados fictícios.'
+---
+
+Esta página mostra a **versão de demonstração**, com dados fictícios. As inscrições reais ainda não foram abertas.
+
+## Problema
+
+Uma organização comunitária tem várias unidades, com encontros em meses diferentes, e ninguém pode se inscrever em duas na mesma edição. A ficha tem CPF, informação de saúde e dados de menores de idade: errar aqui não é só perder uma inscrição, é expor alguém.
+
+## Como funciona
+
+- **Ficha em 5 etapas:** o participante se inscreve pelo site, sem criar conta, e recebe um número de protocolo.
+- **Entrada protegida:** uma Edge Function aplica o limite de tentativas por IP e confere o anti-robô antes de gravar a inscrição.
+- **Menor de 18 anos** na data do encontro só se inscreve com um responsável e a autorização dele.
+- **Painel da coordenação, com login:** cada unidade vê só os seus inscritos; a coordenação geral acompanha todas.
+- **Planilhas:** a unidade que não usa o site manda uma planilha (.xlsx ou .csv). A importação primeiro simula e mostra o resultado linha por linha; só depois grava.
+- **Possível duplicidade:** o mesmo nome com a mesma data de nascimento, em unidades diferentes, vira um alerta, que a coordenação geral pode dispensar e desfazer.
+
+## Decisões
+
+- **As regras ficam no banco,** e não só no navegador. CPF único, idade e período valem também para quem tenta contornar a tela.
+- **CPF repetido não revela a unidade:** a resposta diz que já existe inscrição, sem dizer onde.
+- **Saúde e endereço ficam em visões próprias,** só para a unidade do participante. Nem a coordenação geral vê.
+- **Consentimento separado para saúde:** o campo é opcional e tem a própria autorização.
+- **O IP não é guardado:** o limite de tentativas usa um código derivado dele.
+- **O rascunho no navegador não guarda CPF, endereço nem saúde,** e vence em 24 horas.
+
+## Testes
+
+Medido em 23/12/2026, numa cópia temporária do código, sem tocar no banco real. São suítes diferentes, então os números não se somam.
+
+| Suíte         | O que cobre                       | Resultado                  |
+| ------------- | --------------------------------- | -------------------------- |
+| Unidade       | CPF, idade, planilha e mensagens  | 23 testes, 0 falhas        |
+| Banco         | Regras e permissões no PostgreSQL | 965 verificações, 0 falhas |
+| Edge Function | Entrada, limite e anti-robô       | 49 testes, 0 falhas        |
+| Ponta a ponta | Fluxo no navegador (Playwright)   | 27 testes, 0 falhas        |
+
+As verificações do banco são asserções dentro dos arquivos de teste, não testes separados. Uma delas é uma corrida: duas inscrições com o mesmo CPF ao mesmo tempo, contra um PostgreSQL de verdade.
+
+## Resultado
+
+Na corrida de 23/12/2026, uma inscrição foi gravada, a outra recebeu o erro de CPF já inscrito e ficou uma única linha no banco. As quatro suítes terminaram sem falhas. Ainda não há número de inscritos para mostrar, porque as inscrições reais não foram abertas.
+
+## Limitações
+
+- É uma versão de demonstração: ainda não passou por um período real de inscrições.
+- O plano gratuito do banco pausa o projeto quando ele fica sem uso, o que não serve para inscrições abertas.
+- Parte das regras de operação ainda depende de decisões da coordenação.
+- O código é privado, então não há link para o repositório.
+
+## Próximos passos
+
+- Passar o banco para um plano pago antes de abrir as inscrições.
+- Configurar o envio dos e-mails de convite da coordenação.
+- Testar o fluxo inteiro com leitor de tela.

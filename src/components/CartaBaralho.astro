@@ -1,0 +1,494 @@
+---
+// A carta do baralho: frente com índice, arte e nome; verso com a prova. A imagem é só o desenho do centro
+// (ui/artes.ts); cantos, moldura e textos são HTML e SVG. Sem arte, o centro é o naipe em SVG.
+// O botão de virar fica ATRÁS da carta e as faces não recebem ponteiro: o clique atravessa até ele,
+// e só o link do verso é clicável. Assim nunca há link dentro de botão.
+import { Image } from 'astro:assets';
+import { arteDe, TAMANHOS } from '../ui/artes';
+import { getCartaProjeto, type CartaBaralho as Carta, type Project } from '../ui/baralho';
+import { etiquetaDaCarta, fraseDaCarta, provaDaCarta } from '../ui/cartas';
+import { simboloDe } from '../ui/naipes';
+import Naipe from './Naipe.astro';
+import OrnamentoFigura from './OrnamentoFigura.astro';
+
+interface Props {
+  /** carta de projeto: valor, estado, textos e link saem daqui */
+  projeto?: Project | undefined;
+  /** carta sem projeto (Rei de Copas) ou para trocar a do projeto */
+  carta?: Carta | undefined;
+  titulo?: string | undefined;
+  etiqueta?: string | undefined;
+  /** nome acessível, quando não há projeto */
+  rotulo?: string | undefined;
+  class?: string | undefined;
+  tamanho?: 'normal' | 'grande';
+  /** nome da View Transition (vai em data-vt; a CSP impede transition:name) */
+  vt?: string | undefined;
+  /** id de um <dialog>: a carta não vira, abre o diálogo */
+  abreDialogo?: string | undefined;
+  /** só a frente, sem botão: capa do projeto */
+  estatica?: boolean;
+  /** só índice e naipe: listas */
+  mini?: boolean;
+  /** 'eager' só para carta da primeira tela */
+  carregar?: 'lazy' | 'eager';
+  /** elemento do nome na frente */
+  nivel?: 'p' | 'h2' | 'h3';
+}
+const {
+  projeto,
+  class: classe,
+  tamanho = 'normal',
+  vt,
+  abreDialogo,
+  mini = false,
+  nivel: Nome = 'p',
+  carregar = 'lazy',
+} = Astro.props;
+const doProjeto = projeto && getCartaProjeto(projeto);
+const carta = Astro.props.carta ?? doProjeto?.carta;
+const estado = doProjeto?.estado ?? 'revelada';
+const titulo = Astro.props.titulo ?? projeto?.titulo ?? carta?.nome ?? '';
+const etiqueta =
+  estado === 'em-desenvolvimento'
+    ? 'Em desenvolvimento'
+    : (Astro.props.etiqueta ?? (projeto && etiquetaDaCarta(projeto)));
+const frase = projeto && fraseDaCarta(projeto);
+const prova = projeto && provaDaCarta(projeto);
+const temVerso = Astro.slots.has('verso') || !!frase || !!prova;
+const vira = !abreDialogo && !Astro.props.estatica && !mini && temVerso;
+const rotulo = Astro.props.rotulo ?? doProjeto?.rotulo ?? `${carta?.nome}: ${titulo}`;
+const figura = carta?.valor === 'K' || carta?.valor === 'Q' || carta?.valor === 'J' ? carta.valor : undefined;
+// Cartas de número: as pintas de verdade, metade em cima e metade embaixo (10 → 5 + 5, 9 → 5 + 4).
+const numero = Number(carta?.valor) || 0;
+const pintas = [Math.ceil(numero / 2), Math.floor(numero / 2)];
+const arte = carta && !Astro.slots.has('figura') && !mini ? arteDe(carta) : undefined;
+const cantos = !mini && !!carta?.naipe; // o Coringa fica só com os dois índices
+const visivel = carta && (!projeto || doProjeto);
+---
+
+{visivel && (
+  <article
+    class:list={['carta', { 'carta--grande': tamanho === 'grande', 'carta--mini': mini }, classe]}
+    data-carta
+    data-cor={carta.cor}
+    data-naipe={carta.naipe ?? 'coringa'}
+    data-estado={estado}
+    data-valor={carta.valor}
+    data-slug={projeto?.slug}
+    data-arte={arte ? '' : undefined}
+    data-vt={vt}
+    aria-hidden={mini ? 'true' : undefined}
+  >
+    {vira && <button class="carta__virar" type="button" aria-pressed="false" aria-label={rotulo} />}
+    {abreDialogo && (
+      <button
+        class="carta__virar"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls={abreDialogo}
+        aria-label={rotulo}
+        data-abre-dialogo={abreDialogo}
+      />
+    )}
+    <div class="carta__giro">
+      <div class="carta__frente">
+        <span class="carta__indice" aria-hidden="true">
+          {carta.valor}
+          <Naipe naipe={simboloDe(carta)} />
+        </span>
+        {mini ? (
+          <Naipe naipe={simboloDe(carta)} class="carta__pinta" />
+        ) : (
+          <div class="carta__moldura">
+            {figura && !arte && <OrnamentoFigura valor={figura} class="carta__orn" />}
+            {numero > 0 && !arte && (
+              <span class="carta__pintas" aria-hidden="true">
+                {Array.from({ length: pintas[0] ?? 0 }, () => (
+                  <Naipe naipe={simboloDe(carta)} />
+                ))}
+              </span>
+            )}
+            {arte && (
+              <div class="carta__arte">
+                <Image src={arte} alt="" {...TAMANHOS} loading={carregar} decoding="async" fetchpriority="low" />
+              </div>
+            )}
+            <div class="carta__centro">
+              {!arte && (
+                <div class="carta__figura">
+                  <slot name="figura">
+                    <Naipe naipe={simboloDe(carta)} class="carta__pinta" />
+                  </slot>
+                </div>
+              )}
+              <Nome class="carta__nome">{titulo}</Nome>
+              {etiqueta && <p class="carta__etiqueta">{etiqueta}</p>}
+            </div>
+            {figura && !arte && <OrnamentoFigura valor={figura} class="carta__orn carta__orn--baixo" />}
+            {numero > 0 && !arte && (
+              <span class="carta__pintas carta__pintas--baixo" aria-hidden="true">
+                {Array.from({ length: pintas[1] ?? 0 }, () => (
+                  <Naipe naipe={simboloDe(carta)} />
+                ))}
+              </span>
+            )}
+          </div>
+        )}
+        {cantos && (
+          <>
+            <Naipe naipe={simboloDe(carta)} class="carta__canto" />
+            <Naipe naipe={simboloDe(carta)} class="carta__canto carta__canto--baixo" />
+          </>
+        )}
+        {!mini && (
+          <span class="carta__indice carta__indice--baixo" aria-hidden="true">
+            {carta.valor}
+            <Naipe naipe={simboloDe(carta)} />
+          </span>
+        )}
+      </div>
+      {vira && (
+        <div class="carta__verso" inert>
+          <p class="carta__titulo">{titulo}</p>
+          <slot name="verso">
+            {frase && <p class:list={['carta__frase', { 'carta__frase--curta': frase.length < 80 }]}>{frase}</p>}
+            {prova && <p class="carta__prova">{prova}</p>}
+            {projeto?.stackCurta && <p class="carta__stack">{projeto.stackCurta.replaceAll(' ·', '\u00a0·')}</p>}
+          </slot>
+          {projeto && (
+            <a class="carta__link" href={`/projetos/${projeto.slug}`}>
+              Ver estudo de caso<span class="sr-only">: {titulo}</span>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+    {vira && projeto && (
+      <noscript>
+        <p class="carta__semjs">
+          {prova} <a href={`/projetos/${projeto.slug}`}>Ver estudo de caso: {titulo}</a>
+        </p>
+      </noscript>
+    )}
+  </article>
+)}
+
+<style is:global>
+  /* global de propósito: o atributo de escopo em cada peça somava 24 KB ao HTML da home */
+  .carta {
+    position: relative;
+    flex: none;
+    width: var(--carta-l, 14rem);
+    margin: 0;
+    /* tudo na carta escala com a largura: 1u = 1/200 da carta do protótipo */
+    --u: calc(var(--carta-l, 14rem) / 200);
+    --papel: var(--carta);
+    --pinta: var(--tinta);
+  }
+  .carta--grande {
+    --carta-l: 17rem;
+  }
+  .carta[data-cor='vermelha'] {
+    --pinta: var(--vermelho);
+  }
+  /* só a estrela é dourada: o dourado não tem contraste de texto sobre o papel */
+  .carta[data-cor='dourada'] .carta__centro .carta__pinta {
+    color: var(--ouro-carta);
+  }
+  .carta[data-estado='em-desenvolvimento'] {
+    --papel: var(--carta-cinza);
+    --pinta: var(--tinta-2);
+  }
+  .carta[data-estado='em-desenvolvimento'][data-arte] {
+    --papel: var(--carta);
+  }
+
+  .carta__virar {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 200 / 290;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--carta-raio);
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .carta__virar:focus-visible {
+    outline: 2px solid var(--ouro);
+    outline-offset: 4px;
+    border-radius: var(--carta-raio);
+  }
+
+  .carta__giro {
+    position: relative;
+    aspect-ratio: 200 / 290;
+    pointer-events: none;
+    transform: perspective(62rem) rotateY(0deg);
+    transform-style: preserve-3d;
+    transition: transform var(--dur-virar) var(--virar);
+  }
+  .carta[data-virada] .carta__giro {
+    transform: perspective(62rem) rotateY(180deg);
+  }
+  .carta__frente,
+  .carta__verso {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--carta-raio);
+    backface-visibility: hidden;
+    box-shadow: var(--sombra-carta);
+  }
+
+  /* ---- frente ---- */
+  .carta__frente {
+    background: var(--papel);
+    color: var(--pinta);
+  }
+  .carta__indice {
+    position: absolute;
+    top: calc(9 * var(--u));
+    left: calc(9 * var(--u));
+    display: grid;
+    justify-items: center;
+    gap: calc(3 * var(--u));
+    min-width: calc(17 * var(--u));
+    font: 800 calc(23 * var(--u)) / 0.9 var(--serifa);
+    font-feature-settings: 'lnum';
+    letter-spacing: -0.04em;
+  }
+  .carta__indice .naipe {
+    width: calc(14 * var(--u));
+    height: calc(14 * var(--u));
+  }
+  .carta__indice--baixo {
+    inset: auto calc(9 * var(--u)) calc(9 * var(--u)) auto;
+    transform: rotate(180deg);
+  }
+  /* mini naipe nos outros dois cantos, no eixo e na altura do topo do índice */
+  .carta__canto {
+    position: absolute;
+    top: calc(11 * var(--u));
+    right: calc(10.5 * var(--u));
+    width: calc(14 * var(--u));
+    height: calc(14 * var(--u));
+  }
+  .carta__canto--baixo {
+    inset: auto auto calc(11 * var(--u)) calc(10.5 * var(--u));
+    transform: rotate(180deg);
+  }
+  .carta__moldura {
+    position: absolute;
+    inset: calc(18 * var(--u)) calc(33 * var(--u));
+    display: flex;
+    flex-direction: column;
+    border: 1px solid currentColor;
+    border-radius: calc(6 * var(--u));
+    overflow: hidden;
+  }
+  .carta__moldura .carta__orn {
+    flex: none;
+    padding: calc(9 * var(--u)) calc(9 * var(--u)) 0;
+  }
+  .carta__moldura .carta__orn--baixo {
+    transform: rotate(180deg);
+  }
+  .carta__pintas {
+    flex: none;
+    display: flex;
+    justify-content: space-evenly;
+    padding: calc(12 * var(--u)) calc(8 * var(--u)) 0;
+  }
+  .carta__pintas--baixo {
+    transform: rotate(180deg);
+  }
+  .carta__pintas .naipe {
+    width: calc(13 * var(--u));
+    height: calc(13 * var(--u));
+  }
+  /* A arte traz margem própria: a imagem é maior que a caixa e só o fundo liso fica de fora.
+     --arte é a largura da imagem para o desenho ocupar ~128u × 160u. */
+  .carta__arte {
+    --arte: 157;
+    position: relative;
+    flex: none;
+    height: calc(170 * var(--u));
+    overflow: hidden;
+    /* o creme da arte varia um tom em volta de --carta: some em curva nos cantos vazios e nas bordas de
+       cima e de baixo; dos lados, a linha da moldura já separa os dois tons */
+    mask-image:
+      radial-gradient(ellipse calc(75 * var(--u)) calc(95 * var(--u)), #000 95%, transparent 120%),
+      linear-gradient(transparent, #000 3%, #000 97%, transparent);
+    mask-composite: intersect;
+  }
+  .carta:is([data-valor='K'], [data-valor='Q'], [data-valor='J']) .carta__arte {
+    --arte: 183;
+  }
+  .carta[data-naipe='copas'] .carta__arte {
+    --arte: 170;
+  }
+  .carta[data-naipe='coringa'] .carta__arte {
+    --arte: 149;
+  }
+  .carta__arte img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--arte) * var(--u));
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+  .carta[data-arte] .carta__centro {
+    justify-content: flex-start;
+  }
+  .carta[data-arte] .carta__nome {
+    margin-top: calc(2 * var(--u));
+  }
+  /* cinza com o mesmo tom do papel: sem retângulo em volta do desenho */
+  .carta[data-estado='em-desenvolvimento'] .carta__arte img {
+    filter: grayscale(1) sepia(0.21) brightness(0.957);
+  }
+  .carta__centro {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 calc(5 * var(--u));
+    text-align: center;
+  }
+  .carta__centro .carta__pinta {
+    display: block;
+    width: calc(56 * var(--u));
+    height: calc(56 * var(--u));
+  }
+  /* o ás tem a pinta grande, como manda o baralho */
+  .carta[data-valor='A'] .carta__centro .carta__pinta {
+    width: calc(82 * var(--u));
+    height: calc(82 * var(--u));
+  }
+  .carta[data-valor='10'] .carta__indice {
+    font-size: calc(20 * var(--u));
+    letter-spacing: -0.09em;
+  }
+  .carta__nome {
+    margin: calc(12 * var(--u)) 0 0;
+    color: var(--tinta);
+    font: 600 calc(16 * var(--u)) / 1.14 var(--serifa);
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .carta__etiqueta {
+    margin: calc(6 * var(--u)) 0 0;
+    color: var(--tinta-2);
+    font: 500 max(0.6875rem, calc(9.5 * var(--u))) / 1.3 var(--mono);
+    letter-spacing: -0.02em;
+  }
+
+  /* ---- verso ---- */
+  .carta__verso {
+    display: flex;
+    flex-direction: column;
+    padding: calc(12 * var(--u));
+    border: calc(6 * var(--u)) solid var(--papel);
+    background: var(--tinta);
+    color: var(--verso-texto);
+    transform: rotateY(180deg);
+  }
+  .carta__verso p,
+  .carta__verso p {
+    margin: 0;
+  }
+  .carta__verso .carta__titulo {
+    margin-bottom: calc(6 * var(--u));
+    color: var(--ouro-carta);
+    font: 600 calc(15 * var(--u)) / 1.15 var(--serifa);
+    text-wrap: balance;
+  }
+  .carta__frase {
+    font-size: max(0.75rem, calc(11 * var(--u)));
+    line-height: 1.38;
+  }
+  .carta__verso .carta__frase--curta {
+    font-size: calc(14 * var(--u));
+  }
+  .carta__verso .carta__prova {
+    margin-top: auto;
+    padding-top: calc(7 * var(--u));
+    color: var(--ouro-carta);
+    font: 500 max(0.6875rem, calc(10 * var(--u))) / 1.4 var(--mono);
+    letter-spacing: -0.02em;
+  }
+  .carta__verso .carta__stack {
+    margin-top: calc(5 * var(--u));
+    color: var(--verso-texto-2);
+    font: 400 max(0.6875rem, calc(9.5 * var(--u))) / 1.35 var(--sans);
+  }
+  .carta__link {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 1.75rem;
+    margin-top: calc(2 * var(--u));
+    color: var(--verso-texto);
+    font: 600 max(0.75rem, calc(11 * var(--u))) / 1.2 var(--sans);
+    text-decoration: underline;
+    text-decoration-color: var(--ouro-carta);
+    text-underline-offset: 0.25em;
+  }
+  .carta[data-virada] .carta__link {
+    pointer-events: auto;
+  }
+  .carta__link:focus-visible {
+    outline-color: var(--ouro-carta);
+    outline-offset: 1px;
+  }
+
+  .carta__semjs {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+  }
+  .carta__semjs a {
+    text-decoration: underline;
+  }
+
+  /* ---- miniatura das listas ---- */
+  .carta--mini {
+    --carta-l: 3.25rem;
+    --carta-raio: 0.35rem;
+  }
+  .carta--mini .carta__indice {
+    top: 0.25rem;
+    left: 0.3rem;
+    min-width: 0;
+    font-size: 0.95rem;
+  }
+  .carta--mini[data-valor='10'] .carta__indice {
+    font-size: 0.9rem;
+  }
+  .carta--mini .carta__indice .naipe {
+    display: none;
+  }
+  .carta--mini .carta__pinta {
+    position: absolute;
+    right: 0.45rem;
+    bottom: 0.45rem;
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carta__giro {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/motion/cartas';
+</script>

@@ -1,107 +1,60 @@
 # Lighthouse
 
-Números reais de 23/10/2026, com `pnpm lhci:mobile` e `pnpm lhci:desktop`, no Chromium 1248 do Playwright.
+v8 "Baralho", medido em 23/12/2026 com Lighthouse 12.6.1 (`@lhci/cli` 0.15) e o Chromium 1248 do Playwright, sobre o build com os dados de teste (`--mode fixtures`). Linha de base: v7.1, de 30/10/2026; a home no mobile estava em 91 na conferência do Tech Lead antes do v8.
 
-| Forma   | Página               | Perf | A11y | Best Pr. | SEO  | LCP   | CLS   |
-| ------- | -------------------- | ---- | ---- | -------- | ---- | ----- | ----- |
-| mobile  | /404.html            | 92   | 100  | 82       | 63\* | 3.0 s | 0.013 |
-| mobile  | /                    | 81   | 100  | 82       | 100  | 4.3 s | 0.001 |
-| mobile  | /projetos            | 89   | 100  | 82       | 100  | 3.4 s | 0.021 |
-| mobile  | /projetos/ledger-api | 89   | 100  | 82       | 100  | 3.4 s | 0.001 |
-| mobile  | /projetos/portfolio  | 89   | 100  | 82       | 100  | 3.4 s | 0.001 |
-| desktop | /404.html            | 99   | 100  | 81       | 63\* | 0.8 s | 0     |
-| desktop | /                    | 98   | 100  | 81       | 100  | 1.0 s | 0     |
-| desktop | /projetos            | 99   | 100  | 81       | 100  | 0.9 s | 0     |
-| desktop | /projetos/ledger-api | 99   | 100  | 81       | 100  | 0.9 s | 0.001 |
-| desktop | /projetos/portfolio  | 99   | 100  | 81       | 100  | 0.9 s | 0.001 |
+Ordem das notas: Performance | Acessibilidade | Boas práticas | SEO. As quatro primeiras páginas são a mediana de 3 execuções; as outras, 1 execução.
 
-\* A 404 é `noindex` de propósito, e a configuração já isenta o SEO dela.
+| Página                         | Mobile v7.1            | Mobile v8              | LCP mobile | Desktop v8              | LCP desktop |
+| ------------------------------ | ---------------------- | ---------------------- | ---------- | ----------------------- | ----------- |
+| /                              | 93 \| 100 \| 82 \| 100 | 92 \| 100 \| 82 \| 100 | 2,7 s      | 99 \| 100 \| 81 \| 100  | 0,58 s      |
+| /projetos/                     | 98 \| 100 \| 82 \| 100 | 94 \| 100 \| 82 \| 100 | 2,6 s      | 100 \| 100 \| 81 \| 100 | 0,53 s      |
+| /projetos/ledger-api/          | 95 \| 100 \| 82 \| 100 | 97 \| 100 \| 82 \| 100 | 2,3 s      | 100 \| 100 \| 81 \| 100 | 0,49 s      |
+| /projetos/inscricao-encontros/ | nova                   | 97 \| 100 \| 82 \| 100 | 2,3 s      | 100 \| 100 \| 81 \| 100 | 0,50 s      |
+| /plataforma/                   | 95 \| 100 \| 82 \| 100 | 95 \| 100 \| 82 \| 100 | 2,4 s      | 100 \| 100 \| 81 \| 100 | 0,55 s      |
+| /sobre/                        | 97 \| 100 \| 82 \| 100 | 97 \| 100 \| 82 \| 100 | 2,3 s      | 100 \| 100 \| 81 \| 100 | 0,49 s      |
+| /projetos/portfolio/           | 97 \| 100 \| 82 \| 100 | 98 \| 100 \| 82 \| 100 | 2,1 s      | 100 \| 100 \| 81 \| 100 | 0,45 s      |
+| /404.html (`noindex`)          | 97 \| 100 \| 82 \| 66  | 98 \| 100 \| 82 \| 63  | 2,1 s      | 100 \| 100 \| 81 \| 63  | 0,46 s      |
 
-**A meta de ≥ 95 não foi atingida em Performance no mobile, nem em Best Practices.**
+CLS de no máximo 0,001 e TBT de 0 ms em todas.
 
-## Por que
+## Depois dos ajustes de peso (23/12/2026, mesma máquina, build com os dados de teste)
 
-- **Best Practices (81–82).** A única auditoria reprovada é `is-on-https`. Quem a causa são os scripts do antivírus Kaspersky (`gc.kis.v2.scr.kaspersky-labs.com`), injetados no Chrome desta máquina. Não vêm do site.
-- **Performance no mobile.** O LCP é a arte da carta. A imagem chega em menos de 100 ms, mas há 2,3 a 3,8 s de "render delay" depois disso. Os scripts injetados pelo antivírus bloqueiam a renderização e provavelmente inflam esse número. Precisa ser medido sem eles.
+| Página                 | Perf mobile (3 execuções) | LCP   | Antes | Perf desktop (1 execução) |
+| ---------------------- | ------------------------- | ----- | ----- | ------------------------- |
+| `/`                    | **95** (95, 95, 95)       | 2,4 s | 92    | 100                       |
+| `/projetos`            | 95 (95, 95, 95) \*        | 2,4 s | 94    | 100                       |
+| `/projetos/inscricao…` | 97 (97, 97, 97) \*        | 2,3 s | 97    | não repetido              |
+
+\* Medidas antes do último corte de HTML, que também vale para elas.
+
+O LCP é o parágrafo de apoio, que sai junto com o primeiro paint, e este espera o HTML. A home caiu de 109 para 70 KB: os desenhos das cartas aparecem uma vez só (`Sprite.astro`) e o CSS das cartas deixou de repetir o atributo de escopo do Astro em cada peça. As 60 capturas ficaram idênticas antes e depois desse segundo corte.
+
+- **O antivírus desta máquina piora o número:** ele descomprime a página para injetar um script, então o HTML chega ao navegador com 110 KB mesmo quando o servidor manda 12 KB em gzip. A Vercel comprime. O ganho em produção não foi medido.
+- **Boas práticas em 81–82:** só `is-on-https` reprova, por um endereço HTTP do antivírus. Servido por `127.0.0.1`, onde ele injeta por HTTPS, a nota foi 100 em `/`, `/projetos/` e na inscrição.
+
+## Com as artes das cartas (23/12/2026)
+
+A home ficou em 95 no mobile (93, 95, 95). Números e o que foi preciso para chegar lá: `docs/baralho/relatorios/front-artes.md`.
+
+## Com os dados reais (23/12/2026)
+
+Mediana de 3 execuções no mobile, pelo `lhci`, com o build normal: `/` 95 (95, 95, 95), `/projetos/` 95, `/projetos/inscricao-encontros/` 97, `/plataforma/` 97, `/sobre/` 97. LCP entre 2,3 s e 2,4 s. Acessibilidade e SEO em 100. Boas práticas em 82, pelo antivírus. O desktop não foi repetido.
+
+## Depois da ampliação das telas e da limpeza (23/12/2026)
+
+Home no mobile, seis execuções de cada versão, intercaladas na mesma máquina:
+
+| Versão            | Notas                  | Mediana | HTML    |
+| ----------------- | ---------------------- | ------- | ------- |
+| Antes (`28208ba`) | 93, 94, 94, 95, 95, 95 | 94,5    | 68,4 KB |
+| Agora             | 92, 94, 94, 94, 95, 95 | 94      | 66,5 KB |
+
+A diferença é menor que a oscilação da máquina, que estava maior do que nas medições anteriores do dia. A home fica entre 94 e 95, sem folga: o valor que vale é o da CI.
 
 ## Como medir de novo
 
-Rode em ambiente limpo: na CI do GitHub Actions ou numa máquina onde o antivírus não injete scripts.
-
 ```bash
-pnpm build && pnpm lhci
+LHCI_SEM_INJECAO=1 pnpm lhci
 ```
 
-## Nova medição — 23/10/2026, à noite (scripts do antivírus bloqueados)
-
-Lighthouse 12.6.1 mobile, rodado direto com `--blocked-url-patterns="*kaspersky-labs.com*"` para simular uma máquina limpa, contra `dist/` servido com os cabeçalhos do `vercel.json`.
-
-Mudanças desde a primeira medição:
-
-- CSS num arquivo só (`cssCodeSplit: false`): eram 4–5 folhas bloqueando o primeiro paint, a ~300 ms cada.
-- O verso da carta (face escondida) passou a carregar com `loading="lazy"` e `fetchpriority="low"`: antes disputava banda com a arte.
-- A carta da abertura usa `sizes="16rem"`; AVIF/WebP com `quality=60`.
-
-| Página               | Perf | A11y | Best Pr. | SEO | LCP   |
-| -------------------- | ---- | ---- | -------- | --- | ----- |
-| /                    | 95   | 100  | 100      | 100 | 2.7 s |
-| /projetos            | 97   | 100  | 100      | 100 | 2.2 s |
-| /projetos/ledger-api | 98   | 100  | 100      | 100 | 2.2 s |
-
-Sem o antivírus, Best Practices vai a 100. A confirmação final continua sendo `pnpm lhci` na CI.
-
-## CI do GitHub Actions — 25/10/2026, commit db06e3e (fonte oficial)
-
-`pnpm lhci` passou: 6 páginas × 3 execuções, mobile e desktop, todas as asserções ≥ 95 (a 404 é isenta de SEO por ser `noindex`).
-
-Mediana no desktop: 100 / 100 / 100 / 100 em `/`, `/sobre/`, `/projetos/`, `/projetos/ledger-api/` e `/projetos/portfolio/`; a 404 fica em 100 / 100 / 100 / 63.
-Os relatórios do mobile não ficaram no artefato (só os do último `autorun`), mas a etapa passou, então todas as categorias ficaram ≥ 95.
-
-O que levou a CI ao verde: lista explícita das páginas públicas (antes a `/_kit`, interna, entrava na auditoria), cartas acima da dobra sem lazy em `/projetos`, preload da fonte do texto (o parágrafo de abertura era o LCP da home) e mediana de 3 execuções.
-
-## v7 — 2026-10-29
-
-Lighthouse CI (`@lhci/cli` 0.15) sobre `dist/`, mediana de 3 execuções por URL, rodado nesta máquina em 30/10/2026 depois das correções do v7. A lista de URLs ganhou `/projetos/motor-antifraude/`.
-
-Como a máquina tem o antivírus Kaspersky injetando `http://gc.kis.v2.scr.kaspersky-labs.com/...` em toda página, rodei com `LHCI_SEM_INJECAO=1` (nova opção em `lighthouserc.cjs` que passa `blockedUrlPatterns: ['*kaspersky-labs.com*']`; na CI não muda nada). Sem esse bloqueio, a primeira execução deu Performance mobile de 83–88 (FCP ~2,7 s, inflado pelos scripts injetados).
-
-Colunas: Performance | Acessibilidade | Boas práticas | SEO, e LCP mediano.
-
-| URL                         | Mobile                 | LCP mobile | Desktop                 | LCP desktop |
-| --------------------------- | ---------------------- | ---------- | ----------------------- | ----------- |
-| /                           | 95 \| 100 \| 82 \| 100 | 2,6 s      | 99 \| 100 \| 81 \| 100  | 0,58 s      |
-| /plataforma/                | 95 \| 100 \| 82 \| 100 | 2,6 s      | 100 \| 100 \| 81 \| 100 | 0,54 s      |
-| /sobre/                     | 97 \| 100 \| 82 \| 100 | 2,3 s      | 100 \| 100 \| 81 \| 100 | 0,53 s      |
-| /projetos/                  | 98 \| 100 \| 82 \| 100 | 2,0 s      | 100 \| 100 \| 81 \| 100 | 0,49 s      |
-| /projetos/ledger-api/       | 95 \| 100 \| 82 \| 100 | 2,6 s      | 100 \| 100 \| 81 \| 100 | 0,52 s      |
-| /projetos/motor-antifraude/ | 94 \| 100 \| 82 \| 100 | 2,6 s      | 100 \| 100 \| 81 \| 100 | 0,54 s      |
-| /projetos/portfolio/        | 97 \| 100 \| 82 \| 100 | 2,4 s      | 100 \| 100 \| 81 \| 100 | 0,50 s      |
-| /404.html (noindex)         | 97 \| 100 \| 82 \| 66  | 2,3 s      | 100 \| 100 \| 81 \| 66  | 0,46 s      |
-
-CLS: 0,035–0,039 em `/` e 0,036 em `/plataforma/` no mobile; 0,000–0,007 no resto.
-
-**O que não atingiu a meta e por quê**
-
-- **Boas práticas 81–82 em todas as URLs:** a única auditoria reprovada é `is-on-https`, e os itens listados são só os scripts `http://gc.kis.v2.scr.kaspersky-labs.com/...` do antivírus (mesmo bloqueados, a tentativa de requisição HTTP é contada). Não vêm do site; na CI de 25/10 a categoria ficou em 100.
-- **`/projetos/motor-antifraude/` mobile 94** (execuções vizinhas de 95 nas páginas irmãs com o mesmo LCP de 2,56 s): o LCP é a arte da carta da capa. Fica na margem de ruído; não houve mudança razoável a fazer sem trocar a arte. Confirmar na CI.
-- SEO 66 na 404 é esperado (`noindex`), isento nas asserções.
-
-**Corrigido no v7 que mexe nessas medidas:** `html.js-motion` passou a ser ligado por `public/movimento.js` síncrono no `<head>` (sem quadro do estado final antes de esconder); leque do celular com `sizes` de 9rem para a carta maior.
-
-## v7.1 — 2026-10-30
-
-`LHCI_SEM_INJECAO=1 corepack pnpm lhci:mobile` (mobile, mediana de 3 execuções, sobre o `dist/` com os 5 projetos novos). Execução representativa:
-
-| Página                        | Performance | Acessibilidade | Boas práticas | SEO                        |
-| ----------------------------- | ----------- | -------------- | ------------- | -------------------------- |
-| `/`                           | 93          | 100            | 82            | 100                        |
-| `/plataforma/`                | 95          | 100            | 82            | 100                        |
-| `/sobre/`                     | 97          | 100            | 82            | 100                        |
-| `/projetos/`                  | 98          | 100            | 82            | 100                        |
-| `/projetos/ledger-api/`       | 95          | 100            | 82            | 100                        |
-| `/projetos/motor-antifraude/` | 96          | 100            | 82            | 100                        |
-| `/projetos/landed/` (nova)    | 95          | 100            | 82            | 100                        |
-| `/projetos/portfolio/`        | 97          | 100            | 82            | 100                        |
-| `/404.html`                   | 97          | 100            | 82            | 66 (noindex, não avaliado) |
-
-A asserção falhou só em Boas práticas (82 < 95), em todas as páginas, pela mesma auditoria: `is-on-https`, apontando um script HTTP do antivírus Kaspersky (`gc.kis.v2.scr.kaspersky-labs.com`) injetado na página. Mesmo com o bloqueio do `LHCI_SEM_INJECAO`, a requisição ainda é contada. Não vem do site; precisa ser repetido numa máquina sem o antivírus (ou na CI) para confirmar o valor real.
+Na CI, sem o antivírus, sai o valor que vale. A última CI medida, de 25/10/2026, passou com tudo em 95 ou mais, ainda na versão antiga. No Git Bash, use `MSYS2_ARG_CONV_EXCL="--url"` ao passar `--url=/`: o `MSYS_NO_PATHCONV=1` pode quebrar o `corepack`.

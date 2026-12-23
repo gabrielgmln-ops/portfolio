@@ -2,7 +2,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ARCANOS } from '../../../src/content/arcanos';
 import { criarProjetoSchema, validarColecao, type DadosProjeto } from '../../../src/lib/validacao';
 import { bruto } from './fixtures';
 
@@ -46,50 +45,27 @@ describe('acervo real (src/content/projetos)', () => {
   it('regras de coleção passam (sem duplicados; estudos com as seções)', () => {
     expect(validarColecao(validas)).toEqual([]);
   });
-  it('nenhum arcano nem slug duplicado entre os MDX', () => {
-    const slugs = validas.map((e) => e.data.slug);
-    const arcs = validas.map((e) => e.data.arcano);
-    expect(new Set(slugs).size).toBe(slugs.length);
-    expect(new Set(arcs).size).toBe(arcs.length);
+  it('o slug de cada MDX é o nome do arquivo, sem repetição', () => {
+    for (const e of validas) expect(e.data.slug).toBe(e.id.replace(/\.mdx$/, ''));
+    expect(new Set(validas.map((e) => e.data.slug)).size).toBe(validas.length);
   });
-  it('nenhum arcano nem slug duplicado em ARCANOS', () => {
-    expect(new Set(ARCANOS.map((a) => a.id)).size).toBe(ARCANOS.length);
-    expect(new Set(ARCANOS.map((a) => a.slug)).size).toBe(ARCANOS.length);
-  });
-  it('arcano de cada MDX bate com o slug de ARCANOS', () => {
-    for (const e of validas) {
-      const def = ARCANOS.find((a) => a.id === e.data.arcano);
-      expect(def?.slug, e.id).toBe(e.data.slug);
-    }
-  });
-  it('os 11 projetos concluídos esperados existem com o arcano certo (+ portfólio = 12 cartas reveladas ou em curso)', () => {
-    const esperado: Record<string, string> = {
-      'ledger-api': 'justica',
-      'motor-antifraude': 'mago',
-      'operacao-cofre': 'sacerdotisa',
-      'pix-simulado': 'imperatriz',
-      'gateway-seguranca': 'imperador',
-      'devsecops-siem': 'hierofante',
-      'rastreador-importacao': 'enamorados',
-      'despachante-digital': 'carro',
-      landed: 'eremita',
-      'monitor-cambio': 'roda',
-      'robo-fechamento': 'forca',
-    };
-    const concluidos = Object.fromEntries(
-      validas.filter((e) => e.data.status === 'concluido').map((e) => [e.data.slug, e.data.arcano]),
-    );
-    expect(concluidos).toEqual(esperado);
-    // o 12º é o portfólio (O Louco), em desenvolvimento
-    expect(validas.find((e) => e.data.slug === 'portfolio')?.data.arcano).toBe('louco');
-  });
-  it('enforcado (XII) e diabo (XV) existem; VI chama "Os Amantes"; agendamento saiu', () => {
-    const def = (id: string) => ARCANOS.find((a) => a.id === id);
-    expect(def('enforcado')).toMatchObject({ numeral: 'XII', nome: 'O Enforcado', slug: 'open-finance' });
-    expect(def('diabo')).toMatchObject({ numeral: 'XV', nome: 'O Diabo', slug: 'motor-de-busca' });
-    expect(def('enamorados')?.nome).toBe('Os Amantes');
-    expect(validas.find((e) => e.data.slug === 'open-finance')?.data.arcano).toBe('enforcado');
-    expect(validas.find((e) => e.data.slug === 'motor-de-busca')?.data.arcano).toBe('diabo');
+  it('os 12 projetos concluídos esperados; o portfólio segue em desenvolvimento', () => {
+    const com = (s: string) => validas.filter((e) => e.data.status === s).map((e) => e.data.slug);
+    expect(com('concluido').sort()).toEqual([
+      'despachante-digital',
+      'devsecops-siem',
+      'gateway-seguranca',
+      'inscricao-encontros',
+      'landed',
+      'ledger-api',
+      'monitor-cambio',
+      'motor-antifraude',
+      'operacao-cofre',
+      'pix-simulado',
+      'rastreador-importacao',
+      'robo-fechamento',
+    ]);
+    expect(com('em-desenvolvimento')).toEqual(['portfolio']);
     expect(validas.some((e) => e.data.slug === 'agendamento')).toBe(false);
   });
   it('só o Robô de Fechamento, entre os novos, entra na plataforma bancária', () => {

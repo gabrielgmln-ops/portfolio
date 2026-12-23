@@ -4,7 +4,6 @@ slug: motor-antifraude
 ordem: 2
 status: concluido
 trilha: [bancos, cyber]
-arcano: mago
 resumo: 'Motor antifraude em tempo real: lê transações do Kafka, aplica regras e IsolationForest e classifica em aprovada, suspeita ou bloqueada.'
 papel: 'Projeto individual de estudo, desenvolvido com assistência de IA: eu defino requisitos, reviso e estudo o código, testo, documento e publico.'
 tecnologias:
@@ -24,7 +23,7 @@ competencias:
   - Processamento idempotente
   - Testes de integração com banco real
 prova: 'Precisão e recall medidos sobre 18.890 transações sintéticas com 300 fraudes.'
-resultado: 'Manda para revisão a maioria das fraudes e, quando bloqueia, quase nunca erra: recall de 82,7% nas sinalizadas e precisão de 88,4% nas bloqueadas'
+resultado: 'Sinaliza 82,7% das fraudes (recall) e, quando bloqueia, acerta em 88,4% dos casos (precisão)'
 resultadoNumero: 82.7
 medidoEm: 2026-10-26
 metricas:
@@ -97,7 +96,7 @@ Sobre 18.890 transações sintéticas com 300 fraudes:
 | Sinalizadas (suspeita + bloqueada) | 27,1%    | 82,7%  |
 | Só bloqueadas                      | 88,4%    | 38,0%  |
 
-O motor manda para revisão a maioria das fraudes e, quando bloqueia, quase nunca erra.
+O motor sinaliza 82,7% das fraudes. Quando bloqueia, acerta em 88,4% dos casos: cerca de 1 em cada 9 bloqueios atinge uma transação legítima.
 
 ## Limitações
 

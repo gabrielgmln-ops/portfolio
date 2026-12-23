@@ -25,7 +25,7 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
 });
 ---
 
-<figure class="log sobe" aria-labelledby="log-leg" data-log>
+<figure class="log" aria-labelledby="log-leg" data-log>
   <div class="log__topo">
     <span>
       <b>teste de concorrência</b> · 50 threads
@@ -72,13 +72,14 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
   </figcaption>
 </figure>
 
-<style>
+<style is:global>
+  /* global de propósito: as classes já são próprias, e o atributo de escopo em cada linha pesa no HTML */
   .log {
     position: relative;
     margin: 0;
     border: 1px solid var(--linha);
     border-radius: 1rem;
-    background: var(--fundo-2);
+    background: var(--feltro-2);
     overflow: hidden;
     font-family: var(--mono);
     font-size: 0.8rem;
@@ -107,7 +108,7 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
     border-radius: 50%;
     background: var(--ouro);
   }
-  .log:global(.rodando) .log__vivo i {
+  .log.rodando .log__vivo i {
     animation: pisca 1s steps(2) infinite;
   }
   @keyframes pisca {
@@ -124,7 +125,7 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
     flex-direction: column;
     justify-content: flex-end;
   }
-  .log__linhas :global(div) {
+  .log__linhas div {
     display: grid;
     grid-template-columns: 4.2rem 4.6rem 1fr auto;
     gap: 0.75rem;
@@ -133,17 +134,17 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
     color: var(--texto-2);
     white-space: nowrap;
   }
-  .log__linhas :global(.ok) {
+  .log__linhas .ok {
     color: var(--texto);
   }
-  .log__linhas :global(.rec) {
+  .log__linhas .rec {
     color: var(--texto-3);
   }
-  .log__linhas :global(.st) {
+  .log__linhas .st {
     text-align: right;
   }
-  .log__linhas :global(.ok .st) {
-    color: var(--ouro);
+  .log__linhas .ok .st {
+    color: var(--ouro-texto);
   }
   .log__barra {
     height: 2px;
@@ -164,7 +165,7 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
     background: var(--linha);
   }
   .log__fim div {
-    background: var(--fundo-2);
+    background: var(--feltro-2);
     padding: 1rem 1.25rem;
   }
   .log__fim span {
@@ -175,12 +176,12 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
   .log__fim b {
     display: block;
     margin-top: 0.3rem;
-    font: 400 1.35rem/1 var(--serifa);
+    font: 600 1.35rem/1.15 var(--serifa);
+    font-feature-settings: 'lnum', 'tnum';
     color: var(--texto);
-    font-variant-numeric: tabular-nums;
   }
   .log__fim .ok b {
-    color: var(--ouro);
+    color: var(--ouro-texto);
   }
   .log__nota {
     padding: 0.8rem 1.25rem;
@@ -202,14 +203,16 @@ const linhas = Array.from({ length: 12 }, (_, i) => {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  :global(html.js-motion) .reiniciar {
+  html.js-motion .reiniciar {
     display: inline-block;
   }
   @media (max-width: 47.99rem) {
-    .log__linhas :global(div) {
-      grid-template-columns: 3.6rem 1fr auto;
+    .log__linhas div {
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      font-size: 0.72rem;
     }
-    .log__linhas :global(.ct) {
+    .log__linhas .ct {
       display: none;
     }
     .log__fim {

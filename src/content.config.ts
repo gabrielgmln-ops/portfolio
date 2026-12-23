@@ -4,7 +4,7 @@ import { criarProjetoSchema, marcoSchema } from './lib/validacao';
 
 const projetos = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projetos' }),
-  schema: criarProjetoSchema(),
+  schema: ({ image }) => criarProjetoSchema(undefined, image()),
 });
 
 const marcos = defineCollection({
