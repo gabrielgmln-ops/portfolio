@@ -4,7 +4,7 @@ Atualizado em 23/12/2026.
 
 ## A fazer
 
-- Publicar, depois da confirmação do Gabriel: um commit só, por pull request, com a CI medindo antes do merge
+- Dar folga à página inicial no Lighthouse do celular
 
 ## Em aprovação
 
@@ -31,6 +31,12 @@ Atualizado em 23/12/2026.
 - Lighthouse da home no mobile: 95 em 12 de 12 rodadas com a máquina ociosa, em duas sessões. Fora dessa condição, de 84 a 96
 - Outras páginas no mobile, mediana de 3: `/projetos/` 95; as outras sete de 96 a 97; 404 com 98
 - Desktop, 1 execução: 100 em todas. Acessibilidade 100. "Boas práticas" 82 e 81 nesta máquina, pelo antivírus
+
+## Publicação (23/12/2026)
+
+- Versão 8 na `main` (`abaa6bc`), com a CI verde; 17 páginas conferidas no ar
+- Lighthouse na CI, mobile, mediana de 3, em duas execuções: home 97 e 96, com uma medição em 87; as outras de 97 a 98. Desktop: 100 em todas
+- A CI em Linux reprovou três vezes antes: etiqueta da carta, teste dessa etiqueta e salto das fontes em `/projetos/`
 
 ## Linha de base (commit f312a09, 23/12/2026)
 
