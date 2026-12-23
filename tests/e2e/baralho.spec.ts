@@ -497,6 +497,55 @@ test.describe('artes e cantos', () => {
     }
   });
 
+  // A mesma fonte sai um pouco mais larga em outros sistemas (a CI roda em Linux): 5% a mais tem de caber.
+  test('com o texto 5% mais largo, a etiqueta segue em uma linha e tudo cabe na moldura', async ({ page }, info) => {
+    test.slow();
+    const folgas: { onde: string; lado: number; fundo: number }[] = [];
+    const ruins: string[] = [];
+    for (const rota of ['/', '/projetos', ...[...Object.keys(CARTAS), 'portfolio'].map((s) => `/projetos/${s}`)]) {
+      for (const width of [375, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await abrir(page, rota);
+        // offset* ignora o giro das cartas do leque; a moldura é o offsetParent dos textos
+        const medidas = await page.locator('.carta:not(.carta--mini) .carta__moldura').evaluateAll((ms) =>
+          ms.flatMap((m) =>
+            [...m.querySelectorAll<HTMLElement>('.carta__nome, .carta__etiqueta')]
+              .filter((t) => t.offsetWidth > 0)
+              .map((t) => {
+                const estilo = getComputedStyle(t);
+                const texto = t.textContent.trim();
+                const pincel = document.createElement('canvas').getContext('2d')!;
+                pincel.font = estilo.font;
+                const extra = (pincel.measureText(texto).width * 0.05) / texto.length;
+                t.style.letterSpacing = `${(parseFloat(estilo.letterSpacing) || 0) + extra}px`;
+                const largura = Math.max(t.offsetWidth, t.scrollWidth);
+                return {
+                  texto,
+                  etiqueta: t.matches('.carta__etiqueta'),
+                  linhas: Math.round(t.offsetHeight / parseFloat(estilo.lineHeight)),
+                  lado: Math.min(t.offsetLeft, m.clientWidth - t.offsetLeft - largura),
+                  fundo: m.clientHeight - t.offsetTop - t.offsetHeight,
+                };
+              }),
+          ),
+        );
+        expect(medidas.length, rota).toBeGreaterThan(0);
+        for (const { texto, etiqueta, linhas, lado, fundo } of medidas) {
+          const onde = `${rota} em ${width}: ${texto}`;
+          folgas.push({ onde, lado, fundo });
+          if ((etiqueta && linhas !== 1) || lado < 2 || fundo < 2)
+            ruins.push(`${onde} (${linhas} linha(s), lado ${lado}px, fundo ${fundo}px)`);
+        }
+      }
+    }
+    expect(ruins).toEqual([]);
+    const pior = (k: 'lado' | 'fundo'): string => {
+      const p = folgas.reduce((x, y) => (y[k] < x[k] ? y : x));
+      return `${k} ${p[k]}px, ${p.onde}`;
+    };
+    info.annotations.push({ type: 'menor folga', description: `${pior('lado')} | ${pior('fundo')}` });
+  });
+
   test('o monograma fica no centro das costas', async ({ page }) => {
     await abrir(page, '/rota-inexistente');
     const d = await page.locator('.costas').evaluate((c) => {

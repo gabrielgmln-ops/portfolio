@@ -27,7 +27,7 @@ Atualizado em 23/12/2026.
 
 ## Medição final (23/12/2026)
 
-- 124 de 124 testes de unidade; e2e com 157 aprovados e 1 pulado (sitemap)
+- 124 de 124 testes de unidade; e2e com 158 aprovados e 1 pulado (sitemap)
 - Lighthouse da home no mobile: 95 em 12 de 12 rodadas com a máquina ociosa, em duas sessões. Fora dessa condição, de 84 a 96
 - Outras páginas no mobile, mediana de 3: `/projetos/` 95; as outras sete de 96 a 97; 404 com 98
 - Desktop, 1 execução: 100 em todas. Acessibilidade 100. "Boas práticas" 82 e 81 nesta máquina, pelo antivírus
