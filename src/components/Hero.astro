@@ -16,7 +16,10 @@ const TRECHOS = ['Procuro estágio em', 'back-end,', 'front-end', 'e cibersegura
       <span>{TRECHOS.map((t) => [<span class="junto">{t}</span>, ' '])}</span>
     </p>
     <h1 id="titulo">
-      Toda carta na mesa, <em>com a prova</em>.
+      Toda carta na mesa,{' '}
+      <span class="fim">
+        <em>com a prova</em>.
+      </span>
     </h1>
     <p class="hero__apoio">
       Construo sistemas financeiros e mostro, com números, que eles funcionam. Cada projeto é uma carta, e o verso traz
@@ -71,6 +74,15 @@ const TRECHOS = ['Procuro estágio em', 'back-end,', 'front-end', 'e cibersegura
   h1 em {
     color: var(--ouro);
     font-weight: 600;
+  }
+  /* em 412px o título cabia em duas linhas por 1px: qualquer diferença de fonte criava a terceira e movia a página */
+  @media (max-width: 26.99rem) {
+    h1 {
+      text-wrap: balance;
+    }
+    .fim {
+      display: block;
+    }
   }
   .hero__apoio {
     max-width: 32.5rem;

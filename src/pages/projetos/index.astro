@@ -24,7 +24,10 @@ const coringa = (await getProjetosVisiveis()).find((p) => p.carta?.id === 'corin
         A mão <em>inteira</em>
       </h1>
       <p class="apoio">
-        Um naipe para cada tipo de projeto. Toque numa carta para ver a prova, ou <a href="#lista">veja em lista</a>.
+        Um naipe para cada tipo de projeto. Toque numa carta para ver a prova,
+        <span class="apoio__lista">
+          ou <a href="#lista">veja em lista</a>.
+        </span>
       </p>
     </header>
 
@@ -79,6 +82,10 @@ const coringa = (await getProjetosVisiveis()).find((p) => p.carta?.id === 'corin
   h1 em {
     color: var(--ouro);
     font-weight: 600;
+  }
+  /* linha própria: solto no texto, o link trocava de linha quando a fonte chegava e somava 0,2 de CLS */
+  .apoio__lista {
+    display: block;
   }
   .apoio a {
     color: var(--texto);

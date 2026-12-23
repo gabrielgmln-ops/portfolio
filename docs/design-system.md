@@ -79,7 +79,8 @@ Calculado por script com a fórmula de luminância relativa. Texto normal pede 4
 - **Playfair Display** 600 e 800, e 600 itálico: títulos e índices das cartas.
 - **Inter** 400 e 600: texto. **JetBrains Mono** 500: números e rótulos.
 - Fontsource, subset latino, `font-display: swap`. Preload só da fonte do LCP.
-- `Playfair Reserva` e `Inter Reserva` são Georgia e Arial ajustadas às medidas das fontes finais, para a troca não mover o texto.
+- As famílias `… Reserva` são fontes comuns de Windows, macOS, Linux e Android (Georgia, Times, Arial, Roboto, Noto, DejaVu, Consolas, Courier e as equivalentes), ajustadas às medidas das fontes finais, para a troca não mover o texto. `node qa/reservas.mjs` mede e gera os `@font-face`.
+- Link ou destaque no meio de um parágrafo perto do topo pode trocar de linha quando a fonte chega, e o CLS conta a distância horizontal. Se ele cair no fim da linha, dê uma linha própria.
 
 | Token         | Valor                           | Uso             |
 | ------------- | ------------------------------- | --------------- |

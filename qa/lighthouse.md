@@ -51,6 +51,22 @@ Home no mobile, seis execuções de cada versão, intercaladas na mesma máquina
 
 A diferença é menor que a oscilação da máquina, que estava maior do que nas medições anteriores do dia. A home fica entre 94 e 95, sem folga: o valor que vale é o da CI.
 
+## Salto da página na troca das fontes (23/12/2026)
+
+A CI (Linux) mediu CLS de 0,294 em `/projetos/` e 0,073 na home. As reservas só pediam Georgia e Arial por `local()`, que não existem lá. Reproduzido no Windows com as fontes do Linux e as woff2 atrasadas 700 ms, em 412 px:
+
+| Reserva usada                                           | Página       | Antes | Depois |
+| ------------------------------------------------------- | ------------ | ----- | ------ |
+| Liberation Serif, DejaVu Sans e DejaVu Sans Mono (≈ CI) | `/projetos/` | 0,299 | ver \* |
+| Liberation Serif, DejaVu Sans e DejaVu Sans Mono (≈ CI) | `/`          | 0,072 | ver \* |
+| Ajustada, famílias Times, Noto ou DejaVu                | `/projetos/` | —     | 0,001  |
+| Ajustada, famílias Times, Noto ou DejaVu                | `/`          | —     | 0,001  |
+| Ajustada, com 10% de erro de largura para mais ou menos | as cinco     | —     | 0,057  |
+
+\* Depois da mudança, as mesmas fontes entram já ajustadas: são as linhas seguintes (pior valor de cada uma).
+
+Com uma reserva 20% ou 25% mais larga, a home ainda passa de 0,1 (até 0,298): o ajuste cobre as fontes comuns, não qualquer fonte. Lighthouse local, três execuções: home 95, 95, 95 antes e 94, 95, 95 depois; `/projetos/` 95 nas seis. O Windows não mostra o ganho, porque aqui a Georgia e a Arial já existiam.
+
 ## Como medir de novo
 
 ```bash
