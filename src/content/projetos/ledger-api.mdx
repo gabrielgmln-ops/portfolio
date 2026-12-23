@@ -4,7 +4,6 @@ slug: ledger-api
 ordem: 1
 status: concluido
 trilha: bancos
-arcano: justica
 resumo: 'API REST de livro-razão bancário: partidas dobradas, idempotência e saldo protegido sob concorrência, testada com 1.000 transferências simultâneas.'
 papel: 'Projeto individual de estudo, desenvolvido com assistência de IA: eu defino requisitos, reviso e estudo o código, testo, documento e publico.'
 tecnologias:
@@ -43,12 +42,12 @@ metricas:
     casas: 2
     prefixo: 'R$ '
     rotulo: 'criados ou perdidos'
-  - numero: 94.7
+  - numero: 94.2
     casas: 1
     sufixo: '%'
-    rotulo: 'de cobertura de linhas'
-  - numero: 33
-    rotulo: 'testes, 0 falhas'
+    rotulo: 'de cobertura de linhas (30/10/2026)'
+  - numero: 47
+    rotulo: 'testes, 0 falhas (30/10/2026)'
 ficha:
   - rotulo: 'Linguagem'
     valor: 'Java 21 + Spring Boot 3.5'
@@ -62,15 +61,19 @@ stackCurta: 'Java · Spring Boot · PostgreSQL'
 linhaIndice: '1.000 transferências simultâneas, R$ 0,00 de diferença; 94,2% de cobertura'
 repo: 'https://github.com/gabrielgmln-ops/ledger-api'
 githubRepo: 'gabrielgmln-ops/ledger-api'
-demo: 'https://ledger-api-sk0d.onrender.com/swagger-ui.html'
+demo: '[PENDENTE]'
 destaque: principal
 plataforma: bank-platform
 estudoDeCaso: true
 ano: 2026
-atualizadoEm: 2026-10-29
+atualizadoEm: 2026-12-23
 changelog:
   - data: 2026-10-21
     texto: 'Teste de 1.000 transferências simultâneas medido (Testcontainers + PostgreSQL 16).'
+  - data: 2026-10-30
+    texto: 'Suíte completa: 47 testes, 0 falhas, 94,2% de linhas.'
+  - data: 2026-12-23
+    texto: 'Link da demonstração retirado: o banco gratuito expira em 30 dias.'
 ---
 
 ## Problema
@@ -99,7 +102,7 @@ Medido em 21/10/2026 (cenários de concorrência) e 30/10/2026 (suíte completa,
 - 500 saques simultâneos de R$ 1,00 numa conta com R$ 100,00: exatamente 100 aceitos e saldo final R$ 0,00.
 - Suíte: 47 testes, 0 falhas; cobertura de linhas 94,2% (426 de 452, JaCoCo).
 
-Teste de fumaça contra a API publicada no Render: saúde e Swagger respondendo; a mesma transferência enviada 2 vezes com a mesma chave não duplicou; transferir R$ 500 com saldo de R$ 100 foi bloqueado com HTTP 422.
+Teste de fumaça de 21/10/2026, contra a API publicada no Render, ainda na versão sem autenticação: saúde e Swagger respondendo; a mesma transferência enviada 2 vezes com a mesma chave não duplicou; transferir R$ 500 com saldo de R$ 100 foi bloqueado com HTTP 422.
 
 ## Resultado
 
@@ -110,9 +113,9 @@ Depois das 1.000 transferências simultâneas, a soma das 10 contas continuou em
 - O saldo é uma soma sobre o histórico, o que pede snapshots em escala.
 - Contas muito movimentadas formam fila por causa do lock.
 - Moeda única, sem juros.
-- A demo está em hospedagem gratuita do Render e pode levar alguns segundos para acordar; ela ainda roda a versão sem autenticação.
+- A demonstração pública, em hospedagem gratuita do Render, voltou ao ar em 23/12/2026, mas o banco gratuito expira em 30 dias e ainda não há usuário de teste para entrar. Por isso o site não traz o link.
 
 ## Próximos passos
 
-- Publicar a versão com autenticação e controle de acesso da Operação Cofre.
+- Levar a demonstração pública para um banco que não expire, com usuários de teste.
 - Snapshot de saldo e outbox pattern para publicar eventos num Kafka sem perder mensagem.

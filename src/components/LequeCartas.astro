@@ -1,0 +1,124 @@
+---
+// Leque da abertura: cinco cartas, com a principal no centro. Cada carta continua virando.
+// A carta tem sempre o tamanho real; quem encolhe é o slot, para o leque inteiro caber no celular.
+// Virada, ela endireita, vem para a frente e volta ao tamanho real (scripts/motion/cartas.ts).
+import { getProjeto } from '../ui/baralho';
+import CartaBaralho from './CartaBaralho.astro';
+import CostasBaralho from './CostasBaralho.astro';
+
+const SLUGS = ['pix-simulado', 'gateway-seguranca', 'ledger-api', 'inscricao-encontros', 'landed'];
+const cartas = await Promise.all(SLUGS.map((s) => getProjeto(s)));
+---
+
+<div class="leque" role="group" aria-label="Cinco cartas do baralho de projetos" data-leque>
+  <div class="leque__monte" aria-hidden="true">
+    <CostasBaralho />
+  </div>
+  {cartas.map(
+    (p, i) =>
+      p && (
+        <div class={`leque__slot leque__slot--${i + 1}`}>
+          <CartaBaralho projeto={p} />
+        </div>
+      ),
+  )}
+</div>
+
+<style>
+  .leque {
+    --escala: 1;
+    --abre: 1;
+    --sobe: 0px;
+    position: relative;
+    height: calc(20.3rem * var(--escala) + 5rem);
+  }
+  .leque__slot,
+  .leque__monte {
+    position: absolute;
+    left: 50%;
+    top: 1.5rem;
+    margin-left: -7rem;
+    width: 14rem;
+    --carta-l: 14rem;
+    transform-origin: 50% 0;
+  }
+  /* o giro é em torno de um ponto abaixo da carta (120% da altura), como na mão */
+  .leque__slot {
+    --r: 0deg;
+    transform-origin: 50% 120%;
+    translate: 0 calc((var(--escala) - 1) * 120%);
+    transform: translateY(var(--sobe)) rotate(calc(var(--r) * var(--abre))) scale(var(--escala));
+    transition: transform var(--dur-leque) var(--saida);
+  }
+  .leque__monte {
+    display: none;
+    transform: scale(var(--escala));
+  }
+  .leque__slot--1 {
+    --r: -24deg;
+    z-index: 1;
+  }
+  .leque__slot--2 {
+    --r: -12deg;
+    z-index: 2;
+  }
+  .leque__slot--3 {
+    z-index: 5;
+  }
+  .leque__slot--4 {
+    --r: 12deg;
+    z-index: 4;
+  }
+  .leque__slot--5 {
+    --r: 24deg;
+    z-index: 3;
+  }
+  .leque:has(:focus-visible) {
+    --abre: 1.35;
+    --sobe: -8px;
+  }
+  .leque__slot:has(:focus-visible) {
+    z-index: 6;
+  }
+  .leque__slot:has([data-virada]) {
+    z-index: 8;
+    transform: translateY(calc((1 - var(--escala)) * 92%)) rotate(0deg) scale(1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .leque:hover {
+      --abre: 1.35;
+      --sobe: -8px;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .leque {
+      --escala: 0.62;
+      /* a carta virada fica em tamanho real: a altura já reserva o lugar dela */
+      height: 20.75rem;
+    }
+    .leque__slot,
+    .leque__monte {
+      top: 4rem;
+    }
+    .leque__slot:has([data-virada]) {
+      transform: translateY(calc((1 - var(--escala)) * 70%)) rotate(0deg) scale(1);
+    }
+    /* sem folga na lateral: em foco o leque sobe, mas não abre */
+    .leque:has(:focus-visible) {
+      --abre: 1;
+    }
+    .leque :global(.carta__etiqueta) {
+      display: none; /* nesta escala não daria para ler */
+    }
+  }
+  @media (max-width: 22rem) {
+    .leque {
+      --escala: 0.54;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leque__slot {
+      transition: none;
+    }
+  }
+</style>

@@ -1,20 +1,39 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CartaPrincipal from '../components/CartaPrincipal.astro';
+import Copas from '../components/Copas.astro';
+import Coringa from '../components/Coringa.astro';
+import Ferramentas from '../components/Ferramentas.astro';
 import Hero from '../components/Hero.astro';
-import Declaracao from '../components/Declaracao.astro';
-import Trabalho from '../components/Trabalho.astro';
-import FaixaPlataforma from '../components/FaixaPlataforma.astro';
+import SecaoNaipe from '../components/SecaoNaipe.astro';
 import Sobre from '../components/Sobre.astro';
-import { getPerfil } from '../lib/conteudo';
+import { getMao, getPerfil, type Naipe } from '../ui/baralho';
+import { SLUG_COPAS } from '../ui/copas';
 
 const perfil = getPerfil();
 const descricao = perfil.apresentacao ?? `Portfólio de ${perfil.nome}.`;
+const mao = await getMao();
+const grupo = (n: Naipe) => mao.find((g) => g.naipe === n);
+const espadas = grupo('espadas');
+const ouros = grupo('ouros');
+const copas = grupo('copas');
+const principal = espadas?.projetos.find((p) => p.destaque === 'principal');
+const inscricao = copas?.projetos.find((p) => p.slug === SLUG_COPAS);
 ---
 
 <Layout titulo={`${perfil.nome} · Back-end para bancos e fintechs`} descricao={descricao} pessoa abertura>
   <Hero />
-  <Declaracao />
-  <Trabalho />
-  <FaixaPlataforma />
+  {principal && <CartaPrincipal projeto={principal} />}
+  {espadas && (
+    <SecaoNaipe grupo={espadas} projetos={espadas.projetos.filter((p) => p !== principal)} lateral>
+      <a class="botao" href="/plataforma">
+        Ver a plataforma
+      </a>
+    </SecaoNaipe>
+  )}
+  {ouros && <SecaoNaipe grupo={ouros} />}
+  {copas && inscricao && <Copas grupo={copas} projeto={inscricao} />}
   <Sobre />
+  <Ferramentas />
+  <Coringa />
 </Layout>

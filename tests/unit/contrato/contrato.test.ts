@@ -6,33 +6,11 @@ import { jsonLdPerson, metaPagina, serializarJsonLd } from '../../../src/lib/seo
 import { dados, recursos } from '../conteudo/fixtures';
 
 // 19 projetos, como no acervo real: 12 planejados, 4 em desenvolvimento, 3 concluídos.
-const arcanos = [
-  'louco',
-  'mago',
-  'sacerdotisa',
-  'imperador',
-  'hierofante',
-  'enamorados',
-  'carro',
-  'justica',
-  'eremita',
-  'roda',
-  'forca',
-  'morte',
-  'temperanca',
-  'torre',
-  'estrela',
-  'lua',
-  'sol',
-  'julgamento',
-  'mundo',
-] as const;
 const status = (i: number) => (i < 12 ? 'planejado' : i < 16 ? 'em-desenvolvimento' : 'concluido');
-const entradas = arcanos.map((a, i) => ({
+const entradas = Array.from({ length: 19 }, (_, i) => ({
   id: `p${i}`,
   data: dados({
     slug: `p${i}`,
-    arcano: a,
     ordem: i,
     status: status(i),
     competencias: [`c${i % 3}`],
@@ -68,6 +46,14 @@ describe('contrato: nenhuma função pública devolve todos os projetos', () => 
     const todos = Object.values(c).flat();
     expect(todos.length).toBeGreaterThan(0);
     expect(todos.every((p) => p.status === 'em-desenvolvimento' || p.status === 'concluido')).toBe(true);
+  });
+});
+
+describe('perfil', () => {
+  it('apresentação diz o foco, o que procura e a formação', () => {
+    const a = getPerfil().apresentacao ?? '';
+    for (const t of ['bancos e fintechs', 'estágio', 'FATEC Guarulhos', '1º semestre de 2029', 'fevereiro de 2027'])
+      expect(a).toContain(t);
   });
 });
 

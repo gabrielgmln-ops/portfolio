@@ -5,7 +5,7 @@ export function getPerfil(): Perfil {
   return {
     nome: 'Gabriel Moraes',
     apresentacao:
-      'Estudante de Tecnologia em Comércio Exterior na FATEC Guarulhos (2026–2029); começo Ciência da Computação na FIAP em fevereiro de 2027. Foco em back-end para bancos e fintechs. Base em Guarulhos, SP.',
+      'Back-end para bancos e fintechs. Procuro estágio. Curso Tecnologia em Comércio Exterior na FATEC Guarulhos (2026–2029, término no 1º semestre de 2029) e começo Ciência da Computação na FIAP em fevereiro de 2027.',
     email: 'gabriel.gmln@gmail.com',
     github: { usuario: 'gabrielgmln-ops', url: 'https://github.com/gabrielgmln-ops' },
     linkedin: 'https://www.linkedin.com/in/gabrielmoraeslopes/',

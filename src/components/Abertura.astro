@@ -1,6 +1,6 @@
 ---
-// Abertura "Olá" com cortina curva. Escondida por padrão (sem JS ela nunca aparece).
-// O time de movimento a exibe com html.js-motion[data-intro] e a recolhe com .sai.
+// Abertura "Olá / Hello / Hola" com cortina curva. Escondida por padrão: sem JS, ou com movimento
+// reduzido, nunca aparece. Quem mostra é html.js-motion[data-intro]; quem recolhe é motion/abertura.ts.
 ---
 
 <div class="intro" aria-hidden="true">
@@ -14,9 +14,10 @@
     inset: 0;
     z-index: 200;
     place-items: center;
-    background: var(--rodape);
-    color: var(--rodape-texto);
-    transition: transform 0.9s var(--expo);
+    background: var(--feltro-2);
+    color: var(--texto);
+    pointer-events: none;
+    transition: transform 0.4s var(--expo);
   }
   :global(html.js-motion[data-intro]) .intro {
     display: grid;
@@ -31,16 +32,17 @@
     right: -10%;
     top: 100%;
     height: 12vh;
-    background: var(--rodape);
+    background: var(--feltro-2);
     border-radius: 0 0 50% 50%;
-    transition: height 0.9s var(--expo);
+    transform-origin: 50% 0;
+    transition: transform 0.4s var(--expo);
   }
   .intro:global(.sai)::after {
-    height: 0;
+    transform: scaleY(0);
   }
   .intro p {
     margin: 0;
-    font: 300 clamp(2.4rem, 5vw, 4rem) / 1 var(--serifa);
+    font: 600 clamp(2.4rem, 5vw, 4rem) / 1.2 var(--serifa);
     display: flex;
     align-items: center;
     gap: 1rem;

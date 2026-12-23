@@ -1,0 +1,128 @@
+---
+// O que o Coringa abre: o resumo do GitHub, num <dialog> nativo (Esc, foco e fundo vêm do navegador).
+import { GITHUB_RESUMO, GRUPOS, linguagensDoResumo, reposDoGrupo } from '../content/github-resumo';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const titulo = `${id}-titulo`;
+---
+
+<dialog id={id} class="resumo" aria-labelledby={titulo} data-dialogo-coringa>
+  <header>
+    <p class="sobretitulo">O Coringa</p>
+    <h2 id={titulo}>
+      O resumo do <em>GitHub</em>
+    </h2>
+    <p class="resumo__conta">
+      {GITHUB_RESUMO.repos.length} repositórios em destaque · {linguagensDoResumo().join(' · ')}
+    </p>
+  </header>
+  {GRUPOS.map((g) => (
+    <section aria-label={g}>
+      <h3 class="resumo__grupo">{g}</h3>
+      <ul class="resumo__repos" role="list">
+        {reposDoGrupo(g).map((r) => (
+          <li>
+            <a href={`${GITHUB_RESUMO.url}/${r.repo}`} rel="noopener">
+              {r.nome}
+            </a>
+            <span class="mono">{r.linguagem}</span>
+            <p>{r.frase}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <footer class="links">
+    <a class="botao botao--cheio" href={GITHUB_RESUMO.url} rel="noopener">
+      Abrir o GitHub
+    </a>
+    <form method="dialog">
+      <button class="botao" type="submit">
+        Fechar
+      </button>
+    </form>
+  </footer>
+</dialog>
+
+<style is:global>
+  /* global de propósito: ver LogTransacoes.astro */
+  .resumo {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 3rem);
+    --p: clamp(1.5rem, 4vw, 2.5rem);
+    padding: var(--p) var(--p) 0;
+    border: 1px solid var(--ouro);
+    border-radius: var(--raio);
+    background: var(--painel);
+    color: var(--texto);
+    box-shadow: var(--sombra);
+  }
+  .resumo::backdrop {
+    background: #06180fcc;
+  }
+  .resumo h2 {
+    margin: 0.5rem 0;
+    font-size: 2rem;
+  }
+  .resumo h2 em {
+    color: var(--ouro);
+  }
+  .resumo__conta {
+    margin: 0;
+    color: var(--texto-2);
+    font-size: 0.95rem;
+  }
+  .resumo__grupo {
+    margin: 1.75rem 0 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--linha);
+    font: 500 var(--t-mono) / 1.5 var(--mono);
+    color: var(--ouro-texto);
+  }
+  .resumo__repos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .resumo__repos li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    align-items: baseline;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--linha);
+  }
+  .resumo__repos a {
+    justify-self: start;
+    min-height: 1.75rem;
+    font: 600 1.15rem/1.5 var(--serifa);
+    text-decoration: underline;
+    text-decoration-color: var(--ouro);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .resumo__repos .mono {
+    color: var(--texto-3);
+  }
+  .resumo__repos p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--texto-2);
+    font-size: 0.94rem;
+  }
+  /* a lista é longa: "Fechar" fica à vista durante a rolagem */
+  .resumo footer {
+    position: sticky;
+    bottom: 0;
+    margin: 1.75rem calc(-1 * var(--p)) 0;
+    padding: 1rem var(--p);
+    border-top: 1px solid var(--linha);
+    background: var(--painel);
+  }
+  .resumo form {
+    margin: 0;
+  }
+</style>

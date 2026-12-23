@@ -1,0 +1,47 @@
+---
+// Paus: as ferramentas, tiradas da stack dos projetos visíveis e ordenadas por quantos projetos as usam.
+import { getCompetencias, getProjetosVisiveis } from '../ui/baralho';
+import Naipe from './Naipe.astro';
+
+const vezes = new Map<string, number>();
+for (const p of await getProjetosVisiveis())
+  for (const t of p.stackCurta?.split(' · ') ?? []) vezes.set(t, (vezes.get(t) ?? 0) + 1);
+const ferramentas = [...vezes].sort((a, b) => b[1] - a[1]).map(([nome]) => nome);
+const competencias = Object.keys(await getCompetencias()).length;
+---
+
+<section class="s mesa" id="paus" aria-labelledby="t-paus">
+  <p class="sobretitulo">
+    <Naipe naipe="paus" />
+    Naipe de paus
+  </p>
+  <h2 class="titulo" id="t-paus">
+    A ferramenta <em>de cada jogada</em>
+  </h2>
+  <p class="apoio">
+    Só entra o que um projeto publicado usa. A lista completa tem{' '}
+    <a href="/sobre#competencias">{competencias} competências</a>, cada uma ligada ao projeto que a comprova.
+  </p>
+  <ul class="fichas" role="list">
+    {ferramentas.map((f) => (
+      <li class="ficha-chip">{f}</li>
+    ))}
+  </ul>
+</section>
+
+<style is:global>
+  /* global de propósito: ver LogTransacoes.astro */
+  #paus .apoio {
+    margin-bottom: 1.5rem;
+  }
+  #paus .apoio a {
+    color: var(--texto);
+    text-decoration: underline;
+    text-decoration-color: var(--ouro);
+    text-underline-offset: 0.25em;
+  }
+  #paus .ficha-chip {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8125rem;
+  }
+</style>

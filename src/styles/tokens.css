@@ -1,113 +1,81 @@
-/* Tokens do design system v7. Nomes iguais aos do protótipo
-   prototipos/portfolio-v7-dennis.html. Tema escuro é o padrão; o claro vale
-   só com html[data-tema='claro'] (escolha salva em localStorage 'tema').
-   Contrastes em docs/design-system.md. */
+/* Tokens do design system v8 "Baralho". O escuro (feltro) é o padrão; o claro vale só com
+   html[data-tema='claro']. As cartas têm as mesmas cores nos dois temas.
+   Contrastes medidos em docs/design-system.md. */
 
-/* ---- Tema escuro (padrão) ---- */
+/* ---- Mesa escura (padrão) ---- */
 :root,
 :root[data-tema='escuro'] {
   color-scheme: dark;
-  --fundo: #0c1717;
-  --fundo-2: #112223;
-  --fundo-3: #1f3a3e;
-  --linha: #1f3536;
-  --linha-forte: #5b7a77;
-  --ouro: #c9a96a;
-  --ouro-2: #e2c98f;
-  --ouro-tinta: #121a19;
-  --texto: #e9dec5;
-  --texto-2: #b4ae9e;
-  --texto-3: #8e968e;
-  --rodape: #081111;
-  --rodape-texto: #e9dec5;
-  --rodape-2: #b4ae9e;
-  --sombra: 0 2.25rem 3.5rem -1.5rem #000d;
-
-  /* legado */
-  --alerta: var(--vinho-claro);
+  --feltro: #0e3b2c;
+  --feltro-2: #0a2c21;
+  --feltro-luz: #145140;
+  --painel: #0b3024;
+  --texto: #efe9da;
+  --texto-2: #cfd2c3;
+  --texto-3: #adbcae;
+  --ouro: #c9a55a; /* títulos grandes, foco, botões, traços */
+  --ouro-texto: #dcbd78; /* dourado em texto pequeno: passa AA até sobre --feltro-luz */
+  --ouro-tinta: #0a2c21;
+  --linha: #2a5746;
+  --linha-forte: #7fa391;
+  --sombra-carta: 0 0.875rem 1.875rem #00000073, 0 0 0 1px #00000026;
+  --sombra: 0 1.5rem 3rem -1rem #000000a6;
 }
 
-/* ---- Tema claro (alternativa) ---- */
+/* ---- Mesa clara (papel quente) ---- */
 :root[data-tema='claro'] {
   color-scheme: light;
-  --fundo: #f3f3ef;
-  --fundo-2: #fff;
-  --fundo-3: #1f3a3e;
-  --linha: #dcdcd3;
-  --linha-forte: #7f8782;
-  --ouro: #8a6a2c;
-  --ouro-2: #6b511f;
-  --ouro-tinta: #fff;
-  --texto: #121d1c;
-  --texto-2: #4a5552;
-  --texto-3: #5f6965;
-  --rodape: #132526;
-  --rodape-texto: #e9dec5;
-  --rodape-2: #b4ae9e;
-  --sombra: 0 2rem 3rem -1.5rem #13201f66;
-
-  /* legado */
-  --alerta: var(--vinho-escuro);
+  --feltro: #e6dcc6;
+  --feltro-2: #dccfb4;
+  --feltro-luz: #eee6d5;
+  --painel: #dacdb2;
+  --texto: #12301f;
+  --texto-2: #37493d;
+  --texto-3: #3f4d42;
+  --ouro: #664a10;
+  --ouro-texto: #664a10;
+  --ouro-tinta: #fffaf0;
+  --linha: #c5b796;
+  --linha-forte: #776c50;
+  --sombra-carta: 0 0.75rem 1.5rem #3a2f1647, 0 0 0 1px #3a2f1633;
+  --sombra: 0 1.25rem 2.5rem -1rem #3a2f1666;
 }
 
 :root {
-  /* ---- Tipografia, curvas e gutter (protótipo) ---- */
-  --serifa: 'Newsreader', Georgia, serif;
-  --sans: 'Source Sans 3', system-ui, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --saida: cubic-bezier(0.22, 1, 0.36, 1);
-  --expo: cubic-bezier(0.76, 0, 0.24, 1);
-  --gutter: clamp(1rem, 4vw, 4rem);
+  /* ---- Cartas: iguais nos dois temas ---- */
+  --carta: #f7f1e3;
+  --carta-cinza: #dcd9d0; /* em desenvolvimento */
+  --tinta: #16181a;
+  --tinta-2: #5d5a52;
+  --vermelho: #b3232f; /* só sobre --carta ou --carta-cinza */
+  --ouro-carta: #c9a55a; /* só sobre --tinta e as costas */
+  --verso-texto: #efe9da;
+  --verso-texto-2: #b9b4a7;
+  --costas-2: #8d1f28;
 
-  /* ---- Escala tipográfica v7 ---- */
-  --t-letreiro: clamp(5rem, 15vw, 14rem);
-  --t-destaque: clamp(3rem, 2rem + 4vw, 6rem);
-  --t-indice: clamp(1.8rem, 1.2rem + 2.4vw, 3.4rem);
-  --t-declaracao: clamp(1.9rem, 1.2rem + 2.6vw, 3.3rem);
-  --t-rodape: clamp(2.8rem, 1.6rem + 5.5vw, 7rem);
+  /* ---- Tipografia ---- */
+  --serifa:
+    'Playfair Display', 'Playfair Reserva', 'Playfair Reserva Times', 'Playfair Reserva Noto',
+    'Playfair Reserva DejaVu', Georgia, serif;
+  --sans:
+    'Inter', 'Inter Reserva', 'Inter Reserva Roboto', 'Inter Reserva Noto', 'Inter Reserva DejaVu', system-ui,
+    sans-serif;
+  --mono:
+    'JetBrains Mono', 'JetBrains Reserva', 'JetBrains Reserva DejaVu', 'JetBrains Reserva Courier', ui-monospace,
+    Consolas, monospace;
+  --t-hero: clamp(2.75rem, 6vw, 4.875rem);
+  --t-secao: clamp(2rem, 4vw, 3rem);
   --t-corpo: 1.0625rem;
+  --t-pequeno: 0.875rem;
+  --t-mono: 0.78rem;
   --entrelinha-corpo: 1.6;
 
-  /* ====================================================================
-     LEGADO: tokens do "Registro" ainda usados por componentes não refeitos.
-     Apontam para os novos quando há equivalente. Remover quando nenhum
-     componente usar mais.
-     ==================================================================== */
-  --petroleo-950: #0e1b1e;
-  --petroleo-900: #14262a;
-  --petroleo-800: #1a3236;
-  --petroleo-700: #1f3a3e;
-  --ouro-escuro: #6e5628;
-  --creme: #efe3c8;
-  --creme-2: #bfb49c;
-  --creme-escuro: #e6d8b8;
-  --cinza-petroleo: #4a5c5e;
-  --vinho: #a4545c;
-  --vinho-claro: #d08a90;
-  --vinho-escuro: #8a3f47;
-
-  --superficie: var(--fundo-2);
-  --superficie-2: var(--fundo-2);
-  --borda: var(--linha);
-  --acento: var(--ouro);
-  --foco: var(--ouro);
-  --moldura: #c9a96a;
-  --fundo-og: var(--petroleo-950);
-
-  --fonte-serifa: var(--serifa);
-  --fonte-sans: var(--sans);
-  --fonte-mono: var(--mono);
-
-  --t--1: 0.8rem;
-  --t-0: 1rem;
-  --t-1: 1.25rem;
-  --t-2: 1.5625rem;
-  --t-3: 1.953rem;
-  --t-4: 2.441rem;
-  --t-5: 3.052rem;
-  --entrelinha-texto: var(--entrelinha-corpo);
-  --entrelinha-serifa: 1.25;
-  --medida: 68ch;
+  /* ---- Medidas ---- */
+  --mesa-largura: 73.75rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --carta-l: 14rem; /* proporção 200 / 290 */
+  --carta-raio: 0.875rem;
+  --raio: 1.25rem;
 
   --s-1: 0.25rem;
   --s-2: 0.5rem;
@@ -120,18 +88,12 @@
   --s-9: 6rem;
   --s-10: 8rem;
 
-  --raio-carta: 10px;
-  --raio: 2px;
-  --traco: 1px;
-  --traco-foco: 2px;
-
-  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
-  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  /* ---- Movimento ---- */
+  --saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --virar: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --expo: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
-  --dur-micro: 140ms;
+  --dur-virar: 600ms;
+  --dur-leque: 500ms;
   --dur-ui: 220ms;
-  --dur-carta: 650ms;
-  --dur-cena: 900ms;
-
-  --carta-largura: 14rem;
 }

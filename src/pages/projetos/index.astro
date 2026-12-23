@@ -1,88 +1,130 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import CartaBaralho from '../../components/CartaBaralho.astro';
+import FileiraCartas from '../../components/FileiraCartas.astro';
 import Indice from '../../components/Indice.astro';
-import PreviaCursor from '../../components/PreviaCursor.astro';
-import CartaArcano from '../../components/CartaArcano.astro';
-import { getPerfil, getProjetosVisiveis, getRoteiro } from '../../lib/conteudo';
+import Naipe from '../../components/Naipe.astro';
+import { getContagem, getMao, getPerfil, getProjetosVisiveis } from '../../ui/baralho';
+import { ROTULO_STATUS } from '../../ui/formato';
 
 const perfil = getPerfil();
-const visiveis = [...(await getProjetosVisiveis())].sort((a, b) => a.ordem - b.ordem);
-const roteiro = await getRoteiro(4);
+const mao = await getMao();
+const { total } = await getContagem();
+const coringa = (await getProjetosVisiveis()).find((p) => p.carta?.id === 'coringa');
 ---
 
 <Layout
   titulo={`Projetos · ${perfil.nome}`}
   descricao={`Projetos de ${perfil.nome}: cada um com status honesto e, quando concluído, o resultado medido.`}
 >
-  <section class="s px projetos" aria-labelledby="titulo-projetos">
-    <div class="rotulo mono">
-      <h1 id="titulo-projetos">Projetos</h1>
-      <span>A carta só vira quando há prova medida</span>
-    </div>
-    <Indice projetos={visiveis} vt />
-    <PreviaCursor />
-  </section>
-  {roteiro.length > 0 && (
-    <section class="s px" id="roteiro" aria-labelledby="roteiro-titulo">
+  <div class="mesa pagina">
+    <header>
+      <p class="sobretitulo">{total} cartas na mesa</p>
+      <h1>
+        A mão <em>inteira</em>
+      </h1>
+      <p class="apoio">
+        Um naipe para cada tipo de projeto. Toque numa carta para ver a prova,
+        <span class="apoio__lista">
+          ou <a href="#lista">veja em lista</a>.
+        </span>
+      </p>
+    </header>
+
+    {mao.map((g) => (
+      <section class="grupo" aria-labelledby={`g-${g.naipe}`}>
+        <h2 id={`g-${g.naipe}`}>
+          <Naipe naipe={g.naipe} />
+          {g.titulo}
+        </h2>
+        <p class="grupo__desc">{g.descricao}</p>
+        <FileiraCartas projetos={g.projetos} />
+      </section>
+    ))}
+
+    {coringa && (
+      <section class="grupo coringa" aria-labelledby="g-coringa">
+        <CartaBaralho projeto={coringa} vt={`carta-${coringa.slug}`} />
+        <div>
+          <h2 id="g-coringa">
+            <Naipe naipe="coringa" />
+            {coringa.titulo}
+          </h2>
+          <p class="grupo__desc">
+            {coringa.resumo ??
+              `Este site. É o Coringa: não tem naipe e não entra na contagem. Está ${ROTULO_STATUS[coringa.status]}.`}
+          </p>
+          <a class="botao" href={`/projetos/${coringa.slug}`}>
+            Ver o projeto
+          </a>
+        </div>
+      </section>
+    )}
+
+    <section class="s" id="lista" aria-labelledby="t-lista">
       <div class="rotulo mono">
-        <h2 id="roteiro-titulo">Próximas cartas</h2>
-        <span>Um projeto por vez</span>
+        <h2 id="t-lista">Em lista</h2>
+        <span>A mesma mão, linha a linha</span>
       </div>
-      <ol class="planejados">
-        {roteiro.map((p) => (
-          <li>
-            <CartaArcano projeto={p} sizes="9rem" semLegenda />
-            <div>
-              <span class="mono planejados__n">
-                {p.arcano.numeral} · {p.arcano.nome} · planejado
-              </span>
-              <p class="planejados__t">{p.titulo}</p>
-              {p.resumo && <p class="planejados__p">{p.resumo}</p>}
-              {p.prova && <p class="planejados__p">Critério de prova: {p.prova}</p>}
-            </div>
-          </li>
-        ))}
-      </ol>
+      <Indice projetos={mao.flatMap((g) => g.projetos)} />
     </section>
-  )}
+  </div>
 </Layout>
 
 <style>
-  .projetos {
-    padding-top: clamp(2rem, 6vw, 5rem);
+  .pagina {
+    padding-top: clamp(1.5rem, 5vw, 3.5rem);
   }
-  .planejados {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 2.5rem 2rem;
+  h1 {
+    margin: 0.75rem 0 1rem;
+    font: 800 clamp(2.5rem, 5vw, 3.75rem) / 1.05 var(--serifa);
   }
-  @media (min-width: 48rem) {
-    .planejados {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  h1 em {
+    color: var(--ouro);
+    font-weight: 600;
+  }
+  /* linha própria: solto no texto, o link trocava de linha quando a fonte chegava e somava 0,2 de CLS */
+  .apoio__lista {
+    display: block;
+  }
+  .apoio a {
+    color: var(--texto);
+    text-decoration: underline;
+    text-decoration-color: var(--ouro);
+    text-underline-offset: 0.25em;
+  }
+  .grupo {
+    padding-block: 2.25rem;
+    border-top: 1px solid var(--linha);
+  }
+  .grupo h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 0.4rem;
+    font-size: 1.75rem;
+  }
+  .grupo h2 :global(.naipe) {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--ouro);
+  }
+  .grupo__desc {
+    max-width: 38rem;
+    margin-bottom: 1.5rem;
+    color: var(--texto-2);
+  }
+  @media (min-width: 40rem) {
+    .coringa {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
     }
   }
-  .planejados li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: center;
-  }
-  .planejados :global(.carta) {
-    --w: 6.5rem;
-  }
-  .planejados__n {
-    color: var(--texto-3);
-  }
-  .planejados__t {
-    margin: 0.4rem 0;
-    font: 300 clamp(1.5rem, 1.2rem + 1vw, 2rem) / 1.1 var(--serifa);
-    letter-spacing: -0.02em;
-  }
-  .planejados__p {
-    margin: 0;
-    color: var(--texto-2);
-    font-size: 0.93rem;
+  @media (max-width: 39.99rem) {
+    .coringa > :global(.carta) {
+      margin-bottom: 1.75rem;
+    }
   }
 </style>

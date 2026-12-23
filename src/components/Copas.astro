@@ -1,0 +1,149 @@
+---
+// Copas tem um projeto só: a carta, o problema, uma tela do sistema e três decisões de privacidade.
+import type { GrupoNaipe, Project } from '../ui/baralho';
+import { AVISO_DEMO, DECISOES, PROBLEMA } from '../ui/copas';
+import Ampliador from './Ampliador.astro';
+import CartaBaralho from './CartaBaralho.astro';
+import LinksProjeto from './LinksProjeto.astro';
+import Naipe from './Naipe.astro';
+import TelaAmpliavel from './TelaAmpliavel.astro';
+
+interface Props {
+  grupo: GrupoNaipe;
+  projeto: Project;
+}
+const { grupo, projeto } = Astro.props;
+// a última tela larga é o painel, que mostra mais do sistema do que a tela de entrada
+const tela = projeto.imagens?.filter((i) => i.src.width > i.src.height).at(-1) ?? projeto.imagens?.[0];
+const ETAPAS = ['Participante', 'Inscrição', 'Banco', 'Coordenação'];
+---
+
+<section class="s mesa" id="copas" aria-labelledby="t-copas">
+  <div class="copas__topo">
+    <div class="copas__carta" data-entra="carta">
+      <CartaBaralho projeto={projeto} tamanho="grande" vt={`carta-${projeto.slug}`} />
+    </div>
+    <div>
+      <p class="sobretitulo">
+        <Naipe naipe="copas" />
+        Naipe de copas · {grupo.titulo}
+      </p>
+      <h2 class="titulo" id="t-copas">
+        {projeto.carta?.nome}: <em>{projeto.titulo}</em>
+      </h2>
+      <p class="copas__problema">{PROBLEMA}</p>
+      <LinksProjeto projeto={projeto} estudo />
+    </div>
+  </div>
+  <div class="copas__base">
+    {tela ? (
+      <figure class="copas__tela" data-entra>
+        <TelaAmpliavel imagem={tela} widths={[480, 800, 1200]} sizes="(min-width: 56rem) 38rem, 92vw" />
+        <figcaption>{AVISO_DEMO}</figcaption>
+      </figure>
+    ) : (
+      <figure class="copas__fluxo" data-entra>
+        <svg viewBox="0 0 640 120" role="img" aria-label={`Fluxo: ${ETAPAS.join(', ')}`}>
+          {ETAPAS.map((e, i) => (
+            <g transform={`translate(${i * 164} 34)`}>
+              <rect width="140" height="52" rx="10" />
+              <text x="70" y="32" text-anchor="middle">
+                {e}
+              </text>
+              {i < ETAPAS.length - 1 && <path d="M144 26h14m-5-5l5 5l-5 5" />}
+            </g>
+          ))}
+        </svg>
+        <figcaption>{AVISO_DEMO}</figcaption>
+      </figure>
+    )}
+    <div>
+      <h3 class="copas__rot">Decisões de privacidade</h3>
+      <ul class="copas__decisoes" role="list">
+        {DECISOES.map((d) => (
+          <li>
+            <strong>{d.titulo}</strong>
+            <p>{d.texto}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  {tela && <Ampliador />}
+</section>
+
+<style is:global>
+  /* global de propósito: ver LogTransacoes.astro */
+  .copas__topo,
+  .copas__base {
+    display: grid;
+    gap: 2.25rem;
+  }
+  .copas__carta {
+    justify-self: center;
+  }
+  .copas__problema {
+    max-width: 38rem;
+    margin-bottom: 1.75rem;
+    color: var(--texto-2);
+  }
+  .copas__base {
+    margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  }
+  .copas__base figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .copas__base figcaption {
+    margin-top: 0.75rem;
+    color: var(--texto-3);
+    font-size: var(--t-pequeno);
+  }
+  .copas__fluxo rect {
+    fill: var(--painel);
+    stroke: var(--linha-forte);
+  }
+  .copas__fluxo path {
+    fill: none;
+    stroke: var(--ouro);
+    stroke-width: 1.5;
+  }
+  .copas__fluxo text {
+    fill: var(--texto);
+    font: 600 15px var(--sans);
+  }
+  .copas__rot {
+    margin: 0;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--linha);
+    font: 600 1.35rem/1.2 var(--serifa);
+  }
+  .copas__decisoes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .copas__decisoes li {
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--linha);
+  }
+  .copas__decisoes p {
+    margin: 0.3rem 0 0;
+    color: var(--texto-2);
+    font-size: 0.97rem;
+  }
+  @media (min-width: 48rem) {
+    .copas__topo {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: center;
+    }
+  }
+  @media (min-width: 56rem) {
+    .copas__base {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+</style>

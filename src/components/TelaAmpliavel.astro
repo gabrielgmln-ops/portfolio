@@ -1,0 +1,80 @@
+---
+// Tela de um projeto: miniatura num botão que abre a imagem grande no diálogo de Ampliador.astro.
+// A grande só é pedida no clique: aqui fica apenas o endereço dela.
+import { getImage, Picture } from 'astro:assets';
+import type { ImagemProjeto } from '../ui/baralho';
+
+interface Props {
+  imagem: ImagemProjeto;
+  widths: number[];
+  sizes: string;
+}
+const { imagem, widths, sizes } = Astro.props;
+const grande = await getImage({ src: imagem.src, format: 'webp', quality: 80 });
+---
+
+<button
+  class="amplia"
+  type="button"
+  aria-haspopup="dialog"
+  data-amplia={grande.src}
+  data-l={imagem.src.width}
+  data-a={imagem.src.height}
+>
+  <span class="sr-only">Ampliar tela: </span>
+  <Picture
+    src={imagem.src}
+    alt={imagem.alt}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={sizes}
+    quality={65}
+    loading="lazy"
+  />
+  <span class="amplia__sinal" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"></path>
+    </svg>
+  </span>
+</button>
+
+<style is:global>
+  /* global de propósito: ver LogTransacoes.astro */
+  .amplia {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0.75rem;
+    background: none;
+    cursor: zoom-in;
+  }
+  .amplia img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--linha-forte);
+    border-radius: 0.75rem;
+  }
+  .amplia__sinal {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--ouro);
+    border-radius: 50%;
+    background: var(--painel);
+    color: var(--texto);
+  }
+  .amplia__sinal svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+</style>

@@ -18,6 +18,7 @@ function config({ desktop }) {
           '/projetos/ledger-api/',
           '/projetos/motor-antifraude/',
           '/projetos/landed/',
+          '/projetos/inscricao-encontros/',
           '/projetos/portfolio/',
           '/404.html',
         ],

@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import { projetoBaseSchema, type DadosProjeto } from '../../../src/lib/validacao';
 
 export const img = (src: string): ImageMetadata => ({ src, width: 10, height: 15, format: 'jpg' });
-export const recursos = { artes: { '08-justica.jpg': img('justica') }, verso: img('verso'), aviso: () => {} };
+export const recursos = { aviso: () => {} };
 
 export function bruto(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -11,7 +11,6 @@ export function bruto(over: Record<string, unknown> = {}): Record<string, unknow
     ordem: 1,
     status: 'planejado',
     trilha: 'bancos',
-    arcano: 'mago',
     resumo: 'r',
     papel: 'p',
     tecnologias: [],

@@ -1,27 +1,22 @@
-// Abertura "Olá → Hello → Hola" e cortina curva subindo (~1,1 s no total), uma vez por sessão.
-// No fim, o hero entra (.hero.on) e as revelações começam.
+// M0: "Olá → Hello → Hola" e a cortina curva subindo (~1,1 s no total), uma vez por sessão.
+// Quando a cortina começa a subir, o leque é distribuído (M1).
 import { marcarAberturaVista } from './ativar';
-import { comMovimento } from './util';
+import { distribuir } from './distribuir';
 
 const PALAVRAS = ['Olá', 'Hello', 'Hola'];
 const TROCA = 240; // ms por palavra
-const CORTINA = 400; // ms da subida
+const CORTINA = 400; // ms da subida (a mesma da transição em Abertura.astro)
 
-/** Roda a abertura se houver; chama `fim` quando o conteúdo deve entrar. */
-export function abertura(fim: () => void): void {
+export function abertura(): void {
   const raiz = document.documentElement;
   const intro = document.querySelector<HTMLElement>('.intro');
-  const hero = document.querySelector<HTMLElement>('.hero');
-  const entrar = (): void => {
-    hero?.classList.add('on');
-    fim();
-  };
-  if (!intro || !comMovimento() || raiz.dataset['intro'] === undefined) {
+  if (!intro || raiz.dataset['intro'] === undefined) {
     intro?.remove();
-    entrar();
     return;
   }
   marcarAberturaVista();
+  // as costas só aparecem na distribuição: baixam agora, e só para quem vai vê-las
+  document.querySelector<HTMLImageElement>('.leque__monte img')?.setAttribute('loading', 'eager');
   const p = intro.querySelector('p');
   let i = 0;
   const iv = setInterval(() => {
@@ -31,13 +26,13 @@ export function abertura(fim: () => void): void {
       return;
     }
     clearInterval(iv);
-    intro.style.transitionDuration = `${CORTINA}ms`;
-    intro.style.pointerEvents = 'none';
     intro.classList.add('sai');
-    setTimeout(entrar, 120);
+    distribuir();
     setTimeout(() => {
       intro.remove();
       delete raiz.dataset['intro'];
     }, CORTINA);
   }, TROCA);
+  // saiu da página antes do fim: nada fica rodando
+  document.addEventListener('astro:before-swap', () => clearInterval(iv), { once: true });
 }

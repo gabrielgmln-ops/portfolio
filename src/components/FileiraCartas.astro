@@ -1,0 +1,49 @@
+---
+// Fileira de cartas de um naipe. No celular vira rolagem horizontal, com a carta seguinte aparecendo.
+import type { Project } from '../ui/baralho';
+import CartaBaralho from './CartaBaralho.astro';
+
+interface Props {
+  projetos: Project[];
+  class?: string;
+}
+const { projetos, class: classe } = Astro.props;
+---
+
+<ul class:list={['fileira', classe]} role="list">
+  {projetos.map((p) => (
+    <li data-entra="carta">
+      <CartaBaralho projeto={p} vt={`carta-${p.slug}`} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .fileira {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 47.99rem) {
+    .fileira {
+      flex-wrap: nowrap;
+      gap: 1.125rem;
+      /* sangra até a borda da tela; o respiro vertical evita cortar sombra e foco */
+      margin: -0.75rem calc(-1 * var(--gutter)) 0;
+      padding: 0.75rem var(--gutter) 2.75rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: thin;
+      scrollbar-color: var(--linha-forte) transparent;
+    }
+    li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+</style>
