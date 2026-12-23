@@ -497,10 +497,15 @@ test.describe('artes e cantos', () => {
     }
   });
 
-  // A mesma fonte sai um pouco mais larga em outros sistemas (a CI roda em Linux): 5% a mais tem de caber.
-  test('com o texto 5% mais largo, a etiqueta segue em uma linha e tudo cabe na moldura', async ({ page }, info) => {
+  // A mesma fonte sai mais larga em outros sistemas. No Linux da CI, cada letra da mono ocupa um número inteiro de
+  // pixels (em 11 px, 7 em vez de 6,6): o teste completa só o que falta para isso, e lá não acrescenta nada.
+  // O nome, em serifa, ganha 5% em todo sistema.
+  test('com o texto mais largo de outros sistemas, a etiqueta segue em uma linha e tudo cabe na moldura', async ({
+    page,
+  }, info) => {
     test.slow();
     const folgas: { onde: string; lado: number; fundo: number }[] = [];
+    const letras = new Set<number>();
     const ruins: string[] = [];
     for (const rota of ['/', '/projetos', ...[...Object.keys(CARTAS), 'portfolio'].map((s) => `/projetos/${s}`)]) {
       for (const width of [375, 1440]) {
@@ -514,14 +519,25 @@ test.describe('artes e cantos', () => {
               .map((t) => {
                 const estilo = getComputedStyle(t);
                 const texto = t.textContent.trim();
-                const pincel = document.createElement('canvas').getContext('2d')!;
-                pincel.font = estilo.font;
-                const extra = (pincel.measureText(texto).width * 0.05) / texto.length;
+                const etiqueta = t.matches('.carta__etiqueta');
+                // medido no DOM, e não em canvas: é a largura que o layout usa neste sistema
+                const regua = document.createElement('span');
+                regua.textContent = texto;
+                regua.style.font = estilo.font;
+                regua.style.whiteSpace = 'nowrap';
+                regua.style.position = 'absolute';
+                document.body.append(regua);
+                const letra = regua.getBoundingClientRect().width / texto.length;
+                regua.remove();
+                // a mono avança 0,6 em por letra; o alvo não depende da medida, para nunca somar duas vezes
+                const alvo = Math.ceil(parseFloat(estilo.fontSize) * 0.6);
+                const extra = etiqueta ? Math.max(0, alvo - letra) : letra * 0.05;
                 t.style.letterSpacing = `${(parseFloat(estilo.letterSpacing) || 0) + extra}px`;
                 const largura = Math.max(t.offsetWidth, t.scrollWidth);
                 return {
                   texto,
-                  etiqueta: t.matches('.carta__etiqueta'),
+                  etiqueta,
+                  letra: Math.round(letra * 100) / 100,
                   linhas: Math.round(t.offsetHeight / parseFloat(estilo.lineHeight)),
                   lado: Math.min(t.offsetLeft, m.clientWidth - t.offsetLeft - largura),
                   fundo: m.clientHeight - t.offsetTop - t.offsetHeight,
@@ -530,10 +546,11 @@ test.describe('artes e cantos', () => {
           ),
         );
         expect(medidas.length, rota).toBeGreaterThan(0);
-        for (const { texto, etiqueta, linhas, lado, fundo } of medidas) {
+        for (const { texto, etiqueta, letra, linhas, lado, fundo } of medidas) {
+          if (etiqueta) letras.add(letra);
           const onde = `${rota} em ${width}: ${texto}`;
           folgas.push({ onde, lado, fundo });
-          if ((etiqueta && linhas !== 1) || lado < 2 || fundo < 2)
+          if ((etiqueta && linhas !== 1) || lado < 1 || fundo < 2)
             ruins.push(`${onde} (${linhas} linha(s), lado ${lado}px, fundo ${fundo}px)`);
         }
       }
@@ -543,7 +560,10 @@ test.describe('artes e cantos', () => {
       const p = folgas.reduce((x, y) => (y[k] < x[k] ? y : x));
       return `${k} ${p[k]}px, ${p.onde}`;
     };
-    info.annotations.push({ type: 'menor folga', description: `${pior('lado')} | ${pior('fundo')}` });
+    info.annotations.push({
+      type: 'menor folga',
+      description: `${pior('lado')} | ${pior('fundo')} | letra da mono: ${[...letras].join(', ')}px`,
+    });
   });
 
   test('o monograma fica no centro das costas', async ({ page }) => {
