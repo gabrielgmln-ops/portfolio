@@ -77,13 +77,15 @@ Medido em 23/12/2026, na versão 9, numa máquina de desenvolvimento.
 
 ## Resultado
 
-A regra de prova funciona: conteúdo inválido derruba o build e não chega a ser publicado. Este projeto continua como "em desenvolvimento" porque ainda quero melhorar o desempenho da página inicial no celular.
+A regra de prova funciona: conteúdo inválido derruba o build e não chega a ser publicado. No celular, a nota de desempenho da página inicial na CI subiu de 94 para 97 em 23/12/2026, sem mudança visível nas cartas. Este projeto continua como "em desenvolvimento" porque a página do Sistema de Inscrição está no mínimo de 95, sem folga.
 
 ## Limitações
 
-- A página inicial carrega cinco cartas ilustradas de uma vez, e isso pesa no celular.
+- A página inicial carrega cinco cartas ilustradas de uma vez. A do centro tem prioridade, e as outras quatro chegam depois.
+- As notas vêm do celular simulado pelo Lighthouse, não de um aparelho real.
 - O contato depende de um programa de e-mail configurado no aparelho do visitante.
 
 ## Próximos passos
 
-- Ganhar folga de desempenho na página inicial.
+- Ganhar folga de desempenho na página do Sistema de Inscrição.
+- Medir o site num celular de verdade.
