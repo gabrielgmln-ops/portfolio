@@ -51,7 +51,7 @@ const copias = [0, 1, 2, 3];
           projeto={p}
           href={`/projetos/${p.slug}`}
           class={`c${i + 1}`}
-          prioridade
+          prioridade={p.arcano.id === 'justica' ? true : 'baixa'}
           sizes="(max-width: 48rem) 9rem, 13rem"
           vt={`carta-${p.slug}`}
         />

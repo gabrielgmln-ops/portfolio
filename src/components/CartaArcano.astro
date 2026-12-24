@@ -9,9 +9,10 @@ interface Props {
   href?: string | undefined;
   /** classes extras (posição no leque etc.) */
   class?: string;
-  /** acima da dobra: sem lazy */
-  prioridade?: boolean;
+  /** acima da dobra: sem lazy. 'baixa' carrega logo, mas sem disputar banda com a carta principal */
+  prioridade?: boolean | 'baixa';
   sizes?: string;
+  widths?: number[];
   /** nome da View Transition; aplicado via data-vt (CSP: transition:name gera <style> inline) */
   vt?: string | undefined;
   /** esconde numeral/nome (miniaturas) */
@@ -25,6 +26,7 @@ const {
   class: classe,
   prioridade = false,
   sizes = '13rem',
+  widths = [200, 320, 480],
   vt,
   semLegenda = false,
   abreDialogo,
@@ -54,11 +56,11 @@ const Tag = abreDialogo ? 'button' : href ? 'a' : 'div';
     src={carta.imagem}
     alt={carta.alt}
     formats={['avif', 'webp']}
-    widths={[200, 320, 480]}
+    widths={widths}
     sizes={sizes}
     quality={60}
     loading={prioridade ? 'eager' : 'lazy'}
-    fetchpriority={prioridade ? 'high' : 'auto'}
+    fetchpriority={prioridade === 'baixa' ? 'low' : prioridade ? 'high' : 'auto'}
   />
   {!semLegenda && (
     <>
