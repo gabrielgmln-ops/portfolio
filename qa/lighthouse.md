@@ -105,3 +105,18 @@ CLS: 0,035–0,039 em `/` e 0,036 em `/plataforma/` no mobile; 0,000–0,007 no 
 | `/404.html`                   | 97          | 100            | 82            | 66 (noindex, não avaliado) |
 
 A asserção falhou só em Boas práticas (82 < 95), em todas as páginas, pela mesma auditoria: `is-on-https`, apontando um script HTTP do antivírus Kaspersky (`gc.kis.v2.scr.kaspersky-labs.com`) injetado na página. Mesmo com o bloqueio do `LHCI_SEM_INJECAO`, a requisição ainda é contada. Não vem do site; precisa ser repetido numa máquina sem o antivírus (ou na CI) para confirmar o valor real.
+
+## v9, desempenho no celular — 23/12/2026
+
+CI do GitHub Actions, mobile, mediana de 3. Antes: commit `f9f7c01`. Depois: `ce9acfd`.
+
+| Página                           | Performance antes | Depois | LCP antes | LCP depois | Imagens antes | Depois |
+| -------------------------------- | ----------------- | ------ | --------- | ---------- | ------------- | ------ |
+| `/`                              | 94                | 97     | 2,9 s     | 2,3 s      | 242 KB        | 220 KB |
+| `/projetos/inscricao-encontros/` | 94                | 95     | 3,0 s     | 2,8 s      | 210 KB        | 192 KB |
+
+O que ajudou: prioridade alta só para a carta do centro do leque (as outras com `fetchpriority="low"`), guilhochê com uma curva só repetida em escala (27 KB para 4 KB) e largura de 420 px na capa.
+
+Testado e descartado: servir as cartas no tamanho exato da tela ou com qualidade 50 (as hachuras somem em zoom), `fetchpriority="auto"` nas laterais (o Chrome as promove de volta), prioridade alta no guilhochê e mudança nos preloads de fonte (sem ganho ou pior).
+
+A página de inscrição ficou no limite, 95 nas três execuções. O LCP dela é a arte da capa.
