@@ -1,159 +1,150 @@
 ---
-// Diagrama da plataforma bancária sintética. SVG acessível + a mesma informação em lista.
-// Cada nó leva a carta do projeto (valor e naipe), tirada do conteúdo.
-import { getProjeto } from '../ui/baralho';
-import { CAMINHO, simboloDe } from '../ui/naipes';
-
+// Diagrama da plataforma bancária sintética. SVG acessível + descrição em texto equivalente.
+// Cores via classes com tokens: funciona nos dois temas.
 interface Props {
-  /** prefixo de id (o diagrama pode aparecer duas vezes numa página) */
+  /** prefixo de id (o diagrama pode aparecer duas vezes numa página, ex.: /_kit) */
   id?: string;
+  grande?: boolean;
+  /** mostra a lista equivalente aberta (página /plataforma) ou num <details> */
+  descricaoAberta?: boolean;
 }
-const { id = 'diag' } = Astro.props;
+const { id = 'diag', grande = false, descricaoAberta = false } = Astro.props;
 const seta = `${id}-seta`;
-
-async function no(slug: string) {
-  const p = await getProjeto(slug);
-  if (!p) throw new Error(`[diagrama] projeto ${slug} não existe`);
-  return { titulo: p.titulo, carta: p.carta };
-}
-/** Quebra o título em até duas linhas, o mais equilibrado possível. */
-function linhas(t: string): string[] {
-  if (t.length <= 16) return [t];
-  const ps = t.split(' ');
-  const opcoes = ps.slice(1).map((_, i) => [ps.slice(0, i + 1).join(' '), ps.slice(i + 1).join(' ')]);
-  const maior = (o: string[]): number => Math.max(...o.map((x) => x.length));
-  return opcoes.sort((a, b) => maior(a) - maior(b))[0] ?? [t];
-}
-const gateway = await no('gateway-seguranca');
-const pix = await no('pix-simulado');
-const ledger = await no('ledger-api');
-const fraude = await no('motor-antifraude');
-const cofre = await no('operacao-cofre');
-const robo = await no('robo-fechamento');
-const esteira = await no('devsecops-siem');
-const caixas = [
-  { n: gateway, x: 200, y: 168, w: 160, h: 94 },
-  { n: pix, x: 440, y: 36, w: 170, h: 84 },
-  { n: ledger, x: 440, y: 173, w: 170, h: 84, centro: true },
-  { n: fraude, x: 440, y: 310, w: 170, h: 84 },
-  { n: cofre, x: 670, y: 173, w: 126, h: 84 },
-  { n: robo, x: 640, y: 30, w: 156, h: 94 },
-];
-// Ligação que o conteúdo ainda não sustenta não pode parecer pronta: as frases valem para o desenho e para a lista.
-const FRAUDE = 'O Antifraude lê do Kafka transações sintéticas no formato da Ledger; ligar os dois é o próximo passo.';
-const ESTEIRA = 'observa a plataforma (hoje, uma versão sintética dos serviços)';
-const nome = (n: { carta?: { nome: string } | undefined }): string => (n.carta ? ` (${n.carta.nome})` : '');
 ---
 
-<figure class="diagrama">
-  <div class="diagrama__rolo" role="region" aria-label="Diagrama, role para o lado se não couber" tabindex="0">
-    <svg viewBox="0 0 820 440" role="img" aria-labelledby={`${id}-t ${id}-d`} focusable="false">
-      <title id={`${id}-t`}>Diagrama da plataforma bancária</title>
-      <desc id={`${id}-d`}>
-        O cliente fala com o {gateway.titulo}, que fica na frente de {ledger.titulo}, {pix.titulo} e {fraude.titulo}. O
-        Pix liquida na Ledger. {FRAUDE} {cofre.titulo} endurece a Ledger. O {robo.titulo} lê a Ledger só para leitura e
-        fecha o dia. {esteira.titulo} {ESTEIRA}.
-      </desc>
-      <defs>
-        <marker id={seta} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path class="d-ponta" d="M0 0L10 5L0 10z"></path>
-        </marker>
-      </defs>
+<figure class:list={['diagrama', { 'diagrama--grande': grande }]}>
+  <svg viewBox="0 0 820 440" role="img" aria-labelledby={`${id}-t ${id}-d`} focusable="false">
+    <title id={`${id}-t`}>Diagrama da plataforma bancária</title>
+    <desc id={`${id}-d`}>
+      O cliente fala com o Gateway de Segurança, que fica na frente da Ledger API, do Pix Simulado e do Motor
+      Antifraude. O Pix liquida na Ledger; o Antifraude consome as transações da Ledger via Kafka. A Operação Cofre
+      endurece a Ledger. O Robô de Fechamento Diário lê a Ledger só para leitura e fecha o dia. A Esteira DevSecOps com
+      SIEM observa tudo.
+    </desc>
+    <defs>
+      <marker id={seta} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path class="d-ponta" d="M0 0L10 5L0 10z"></path>
+      </marker>
+    </defs>
 
-      <rect class="d-moldura" x="10" y="10" width="800" height="420" rx="18"></rect>
-      {esteira.carta && (
-        <g class="d-num" transform="translate(30 402)">
-          <text y="12">{esteira.carta.valor}</text>
-          <path transform="translate(20 0) scale(0.13)" d={CAMINHO[simboloDe(esteira.carta)]} />
-        </g>
-      )}
-      <text class="d-rot" x="72" y="414">
-        {esteira.titulo} {ESTEIRA}
-      </text>
+    <rect class="d-moldura" x="10" y="10" width="800" height="420" rx="18"></rect>
+    <text class="d-rot" x="30" y="414">
+      <tspan class="d-num">V</tspan> · Esteira DevSecOps + SIEM observa tudo
+    </text>
 
-      <g class="d-linhas">
-        <line x1="146" y1="215" x2="197" y2="215" marker-end={`url(#${seta})`}></line>
-        <line x1="362" y1="195" x2="437" y2="92" marker-end={`url(#${seta})`}></line>
-        <line x1="362" y1="215" x2="437" y2="215" marker-end={`url(#${seta})`}></line>
-        <line x1="362" y1="235" x2="437" y2="338" marker-end={`url(#${seta})`}></line>
-        <line x1="525" y1="122" x2="525" y2="170" marker-end={`url(#${seta})`}></line>
-        <line class="d-planejada" x1="525" y1="259" x2="525" y2="307" marker-end={`url(#${seta})`}></line>
-        <line x1="668" y1="215" x2="613" y2="215" marker-end={`url(#${seta})`}></line>
-        <line x1="600" y1="171" x2="672" y2="127" marker-end={`url(#${seta})`}></line>
-      </g>
-      <text class="d-rot" x="535" y="151">
-        liquida
-      </text>
-      <text class="d-rot" x="535" y="280">
-        Kafka
-      </text>
-      <text class="d-rot" x="535" y="296">
-        (planejado)
-      </text>
-      <text class="d-rot" x="733" y="280" text-anchor="middle">
-        endurece a Ledger
-      </text>
-      <text class="d-rot" x="660" y="154">
-        só leitura
-      </text>
+    <g class="d-linhas">
+      <line x1="146" y1="215" x2="197" y2="215" marker-end={`url(#${seta})`}></line>
+      <line x1="362" y1="195" x2="437" y2="92" marker-end={`url(#${seta})`}></line>
+      <line x1="362" y1="215" x2="437" y2="215" marker-end={`url(#${seta})`}></line>
+      <line x1="362" y1="235" x2="437" y2="338" marker-end={`url(#${seta})`}></line>
+      <line x1="525" y1="122" x2="525" y2="172" marker-end={`url(#${seta})`}></line>
+      <line x1="525" y1="257" x2="525" y2="307" marker-end={`url(#${seta})`}></line>
+      <line x1="668" y1="215" x2="614" y2="215" marker-end={`url(#${seta})`}></line>
+      <line class="d-leitura" x1="600" y1="173" x2="688" y2="124" marker-end={`url(#${seta})`}></line>
+    </g>
+    <text class="d-rot" x="535" y="152">
+      liquida
+    </text>
+    <text class="d-rot" x="535" y="287">
+      Kafka
+    </text>
 
-      <g class="d-caixa">
-        <rect x="34" y="185" width="110" height="60" rx="10"></rect>
-        <text x="89" y="220" text-anchor="middle">
-          Cliente
-        </text>
-      </g>
-      {caixas.map(({ n, x, y, w, h, centro }) => {
-        const ls = linhas(n.titulo);
-        const topo = y + (h - (22 + ls.length * 19)) / 2;
-        const meio = x + w / 2;
-        return (
-          <g class:list={['d-caixa', { 'd-caixa--centro': centro }]}>
-            <rect x={x} y={y} width={w} height={h} rx="10" />
-            {n.carta && (
-              <g class="d-num" transform={`translate(${meio - 2} ${topo})`}>
-                <text x="-3" y="13" text-anchor="end">
-                  {n.carta.valor}
-                </text>
-                <path transform="translate(3 0) scale(0.14)" d={CAMINHO[simboloDe(n.carta)]} />
-              </g>
-            )}
-            {ls.map((l, i) => (
-              <text x={meio} y={topo + 36 + i * 19} text-anchor="middle">
-                {l}
-              </text>
-            ))}
-          </g>
-        );
-      })}
-    </svg>
-  </div>
-  <details class="diagrama__texto" open>
+    <g class="d-caixa">
+      <rect x="34" y="185" width="110" height="60" rx="10"></rect>
+      <text x="89" y="221" text-anchor="middle">
+        Cliente
+      </text>
+    </g>
+    <g class="d-caixa">
+      <rect x="200" y="170" width="160" height="90" rx="10"></rect>
+      <text class="d-num" x="280" y="198" text-anchor="middle">
+        IV
+      </text>
+      <text x="280" y="222" text-anchor="middle">
+        Gateway de
+      </text>
+      <text x="280" y="242" text-anchor="middle">
+        Segurança
+      </text>
+    </g>
+    <g class="d-caixa">
+      <rect x="440" y="40" width="170" height="80" rx="10"></rect>
+      <text class="d-num" x="525" y="70" text-anchor="middle">
+        III
+      </text>
+      <text x="525" y="96" text-anchor="middle">
+        Pix Simulado
+      </text>
+    </g>
+    <g class="d-caixa d-caixa--centro">
+      <rect x="440" y="175" width="170" height="80" rx="10"></rect>
+      <text class="d-num" x="525" y="205" text-anchor="middle">
+        VIII
+      </text>
+      <text x="525" y="231" text-anchor="middle">
+        Ledger API
+      </text>
+    </g>
+    <g class="d-caixa">
+      <rect x="440" y="310" width="170" height="80" rx="10"></rect>
+      <text class="d-num" x="525" y="340" text-anchor="middle">
+        I
+      </text>
+      <text x="525" y="366" text-anchor="middle">
+        Motor Antifraude
+      </text>
+    </g>
+    <g class="d-caixa">
+      <rect x="670" y="175" width="120" height="80" rx="10"></rect>
+      <text class="d-num" x="730" y="200" text-anchor="middle">
+        II
+      </text>
+      <text x="730" y="222" text-anchor="middle">
+        Operação
+      </text>
+      <text x="730" y="242" text-anchor="middle">
+        Cofre
+      </text>
+    </g>
+    <text class="d-rot" x="641" y="236" text-anchor="middle">
+      endurece
+    </text>
+    <g class="d-caixa">
+      <rect x="650" y="40" width="150" height="80" rx="10"></rect>
+      <text class="d-num" x="725" y="64" text-anchor="middle">
+        XI
+      </text>
+      <text x="725" y="86" text-anchor="middle">
+        Robô de
+      </text>
+      <text x="725" y="106" text-anchor="middle">
+        Fechamento
+      </text>
+    </g>
+    <text class="d-rot" x="712" y="150" text-anchor="middle">
+      só leitura
+    </text>
+  </svg>
+  <details class="diagrama__texto" open={descricaoAberta}>
     <summary>Descrição do diagrama em texto</summary>
     <ul>
       <li>
-        O cliente fala com o <strong>{gateway.titulo}</strong>
-        {nome(gateway)}.
+        O cliente fala com o <strong>Gateway de Segurança</strong> (IV).
       </li>
       <li>
-        Ele fica na frente de <strong>{ledger.titulo}</strong>
-        {nome(ledger)}, <strong>{pix.titulo}</strong>
-        {nome(pix)} e <strong>{fraude.titulo}</strong>
-        {nome(fraude)}.
+        O Gateway fica na frente da <strong>Ledger API</strong> (VIII), do <strong>Pix Simulado</strong> (III) e do{' '}
+        <strong>Motor Antifraude</strong> (I).
       </li>
       <li>O Pix liquida na Ledger.</li>
-      <li>{FRAUDE}</li>
+      <li>O Antifraude consome as transações da Ledger via Kafka.</li>
       <li>
-        <strong>{cofre.titulo}</strong>
-        {nome(cofre)} endurece a Ledger.
+        A <strong>Operação Cofre</strong> (II) endurece a Ledger.
       </li>
       <li>
-        O <strong>{robo.titulo}</strong>
-        {nome(robo)} lê a Ledger só para leitura e faz o fechamento do dia.
+        O <strong>Robô de Fechamento Diário</strong> (XI) lê a Ledger só para leitura e faz o fechamento do dia.
       </li>
       <li>
-        <strong>{esteira.titulo}</strong>
-        {nome(esteira)} {ESTEIRA}.
+        A <strong>Esteira DevSecOps + SIEM</strong> (V) observa tudo.
       </li>
     </ul>
   </details>
@@ -162,16 +153,17 @@ const nome = (n: { carta?: { nome: string } | undefined }): string => (n.carta ?
 <style>
   .diagrama {
     margin: 0;
+    color: var(--texto);
   }
-  .diagrama__rolo {
-    overflow-x: auto;
-    border-radius: 1rem;
-  }
-  svg {
+  .diagrama svg {
     width: 100%;
-    min-width: 40rem;
     height: auto;
-    font: 600 15px var(--sans);
+    max-width: 52rem;
+    font-family: var(--sans);
+    font-size: 16px;
+  }
+  .diagrama--grande svg {
+    max-width: none;
   }
   .d-moldura {
     fill: none;
@@ -183,51 +175,55 @@ const nome = (n: { carta?: { nome: string } | undefined }): string => (n.carta ?
     stroke: var(--linha-forte);
     stroke-width: 1.4;
   }
-  .d-linhas line.d-planejada {
+  .d-linhas line.d-leitura {
     stroke-dasharray: 5 4;
   }
   .d-ponta {
     fill: var(--linha-forte);
   }
   .d-caixa rect {
-    fill: var(--painel);
+    fill: var(--fundo-2);
     stroke: var(--linha-forte);
     stroke-width: 1.2;
   }
   .d-caixa--centro rect {
     stroke: var(--ouro);
-    stroke-width: 2;
+    stroke-width: 1.8;
   }
   .d-caixa text {
     fill: var(--texto);
   }
-  .d-num,
-  .d-num text {
-    fill: var(--ouro-texto);
-    font: 600 16px var(--serifa);
-    font-feature-settings: 'lnum';
+  .d-num {
+    fill: var(--ouro);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+  .d-caixa text.d-num {
+    fill: var(--ouro);
   }
   .d-rot {
     fill: var(--texto-2);
-    font: 500 12px var(--mono);
+    font-family: var(--mono);
+    font-size: 12px;
   }
   .diagrama__texto {
     margin-top: 1.25rem;
     color: var(--texto-2);
     font-size: 0.95rem;
   }
-  summary {
+  .diagrama__texto summary {
+    cursor: pointer;
+    min-height: 2.75rem;
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
     color: var(--texto);
-    cursor: pointer;
   }
   .diagrama__texto ul {
     margin: 0.5rem 0 0;
     padding-left: 1.25rem;
   }
-  strong {
+  .diagrama__texto strong {
     color: var(--texto);
     font-weight: 600;
   }

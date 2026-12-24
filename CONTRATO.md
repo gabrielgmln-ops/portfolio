@@ -5,16 +5,17 @@ Tipos completos: `src/types/index.ts` (reexportados por `conteudo.ts`).
 
 ## Funções
 
-| Função                  | Retorno                              | Garantia                                                                                        |
-| ----------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `getProjetosVisiveis()` | `Promise<Project[]>`                 | só `em-desenvolvimento` e `concluido`; ano desc, depois `ordem` asc                             |
-| `getRoteiro(n = 4)`     | `Promise<Project[]>`                 | só `planejado`, `ordem` asc, **no máximo 4** (n é limitado a [0, 4])                            |
-| `getProjeto(slug)`      | `Promise<Project \| undefined>`      | um projeto por vez                                                                              |
-| `getMarcos()`           | `Promise<Milestone[]>`               | ordem cronológica                                                                               |
-| `getCompetencias()`     | `Promise<Record<string, Project[]>>` | só projetos visíveis                                                                            |
-| `getPerfil()`           | `Perfil`                             | campos pendentes vêm `undefined`                                                                |
-| `getEstudo(slug)`       | `Promise<Estudo \| undefined>`       | corpo MDX renderizável + títulos `##` com id; `undefined` se vazio ou com qualquer `[PENDENTE]` |
-| `enviarContato(dados)`  | ver `src/lib/contato.ts`             | `{ ok: true } \| { ok: false; erro; campos? }`                                                  |
+| Função                  | Retorno                              | Garantia                                                                                                            |
+| ----------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `getProjetosVisiveis()` | `Promise<Project[]>`                 | só `em-desenvolvimento` e `concluido`; ano desc, depois `ordem` asc                                                 |
+| `getRoteiro(n = 4)`     | `Promise<Project[]>`                 | só `planejado`, `ordem` asc, **no máximo 4** (n é limitado a [0, 4])                                                |
+| `getProjeto(slug)`      | `Promise<Project \| undefined>`      | um projeto por vez                                                                                                  |
+| `getCarta(p)`           | `Carta`                              | planejado → `verso`; em-desenvolvimento → arte (o front aplica o filtro); concluido → `revelada`; `alt` nunca vazio |
+| `getMarcos()`           | `Promise<Milestone[]>`               | ordem cronológica                                                                                                   |
+| `getCompetencias()`     | `Promise<Record<string, Project[]>>` | só projetos visíveis                                                                                                |
+| `getPerfil()`           | `Perfil`                             | campos pendentes vêm `undefined`                                                                                    |
+| `getEstudo(slug)`       | `Promise<Estudo \| undefined>`       | corpo MDX renderizável + títulos `##` com id; `undefined` se vazio ou com qualquer `[PENDENTE]`                     |
+| `enviarContato(dados)`  | ver `src/lib/contato.ts`             | `{ ok: true } \| { ok: false; erro; campos? }`                                                                      |
 
 ## Regras garantidas (com teste)
 
@@ -23,61 +24,6 @@ Tipos completos: `src/types/index.ts` (reexportados por `conteudo.ts`).
 - Todo `[PENDENTE]` chega como `undefined` (ou `[]` em listas); nunca como texto.
 - `github` pode faltar (falha da API nunca vira dado estimado).
 - `resultadoNumero` ausente → o contador não anima.
-
-## v2.0: baralho
-
-Vale a partir de 2026-12-23. As funções da v1.3 continuam iguais, exceto `getCarta()`, que saiu na v2.1.
-
-```ts
-export type Naipe = 'espadas' | 'ouros' | 'copas' | 'paus';
-export type Valor = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6' | '5' | '4' | '3' | '2';
-
-export type CartaId = `${Valor}-${Naipe}` | 'coringa';
-
-export interface CartaBaralho {
-  id: CartaId;
-  valor?: Valor; // ausente no coringa
-  naipe?: Naipe; // ausente no coringa
-  simbolo: '♠' | '♦' | '♥' | '♣' | '★';
-  cor: 'preta' | 'vermelha' | 'dourada';
-  nome: string; // "Ás de Espadas", "Dama de Ouros", "Coringa"
-}
-
-export type EstadoCarta = 'em-desenvolvimento' | 'revelada';
-
-export interface CartaProjeto {
-  carta: CartaBaralho;
-  estado: EstadoCarta;
-  rotulo: string; // nome acessível: "Ás de Copas: Sistema de Inscrição para Encontros, concluído"
-}
-
-export interface GrupoNaipe {
-  naipe: Naipe;
-  titulo: string;
-  descricao: string;
-  projetos: Project[];
-}
-
-export function getCartaProjeto(p: Project): CartaProjeto | undefined; // planejado → undefined
-export function getMao(): Promise<GrupoNaipe[]>; // ♠, ♦, ♥, nesta ordem; só visíveis; sem grupo vazio
-export function getCartaPerfil(): CartaBaralho; // Rei de Copas
-export function getContagem(): Promise<{ total: number; porNaipe: Record<Naipe, number> }>;
-```
-
-`Project` ganha dois campos opcionais: `carta?: CartaBaralho` e `imagens?: { src: ImageMetadata; alt: string; legenda?: string }[]`.
-
-### Garantias
-
-- O mapa slug → carta mora só em `src/content/baralho.ts`. O MDX não repete a carta.
-- Em `getMao()`, os projetos vêm por valor: A, K, Q, J, 10, 9, 8.
-- O coringa (`portfolio`) não tem naipe: fica fora de `getMao()` e de `getContagem()`. Assim, `total` é sempre a soma de `porNaipe`.
-- O Rei de Copas é o perfil: não entra em `getMao()` nem na contagem.
-- `porNaipe` traz sempre os quatro naipes. `paus` vale 0.
-- `imagens` só traz arquivos que existem em `src/assets/projetos/<slug>/`. Nome errado no MDX quebra o build. `alt` nunca é vazio.
-
-### Migração: concluída em 2026-12-23
-
-O tema antigo saiu dos tipos, das funções, do conteúdo e dos componentes. `getCartaProjeto()` é a única forma de obter a carta de um projeto.
 
 ## Changelog
 
@@ -101,11 +47,8 @@ O tema antigo saiu dos tipos, das funções, do conteúdo e dos componentes. `ge
 - 2026-10-30 · v1.3.1 (só conteúdo; o schema não muda)
   - Novos arcanos `enforcado` (XII, O Enforcado) e `diabo` (XV, O Diabo). `enamorados` passa a se chamar "Os Amantes".
   - Mapeamento: VI Amantes → rastreador-importacao, VII Carro → despachante-digital, IX Eremita → landed, X Roda da Fortuna → monitor-cambio, XI Força → robo-fechamento. Planejados remanejados: open-finance → enforcado, motor-de-busca → diabo; `agendamento` saiu do acervo (ficou sem carta livre).
-  - Artes 06, 07 e 09–11 declaradas como `.png`; enquanto o arquivo não existir, a carta usa o verso.
-- 2026-12-23 · v2.0
-  - Baralho: `Naipe`, `Valor`, `CartaId`, `CartaBaralho`, `CartaProjeto`, `GrupoNaipe`, `getCartaProjeto()`, `getMao()`, `getCartaPerfil()` e `getContagem()`.
-  - `Project` ganha `carta?` e `imagens?`. `arcano` e `getCarta()` ficam `@deprecated` até a limpeza.
-  - Projeto novo `inscricao-encontros`, com o arcano temporário `provisorio`.
-- 2026-12-23 · v2.1 (limpeza)
-  - Saem `Project.arcano`, `ArcanoId`, `Arcano`, `Carta`, `getCarta()` e `src/content/arcanos.ts`. Campo antigo num MDX é acusado pelo teste do acervo.
-  - `EstadoCarta` perde `'verso'`, que nenhuma função devolvia: projeto `planejado` não tem carta.
+
+## Telas do projeto (`imagens`)
+
+Opcional: lista de `{ src, alt, legenda? }`, com arquivos em `src/assets/projetos/<slug>/`. `alt` é obrigatório.
+As largas e as de celular são separadas pela proporção, em `GaleriaProjeto.astro`.

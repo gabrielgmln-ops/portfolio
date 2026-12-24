@@ -1,7 +1,7 @@
 // Lógica pura de validação (sem runtime do Astro): testável no Vitest.
 import type { ImageMetadata } from 'astro';
 import { z } from 'zod';
-import { CARTA_PERFIL, CARTA_POR_SLUG, SLUG_CORINGA, ehCartaId } from '../content/baralho';
+import { ARCANO_IDS } from '../content/arcanos';
 
 export const PENDENTE = '[PENDENTE]';
 export const PREENCHER = '[PREENCHER]';
@@ -51,7 +51,7 @@ const criarBase = (imagem: SchemaImagem) =>
     ordem: z.number().int().nonnegative(),
     status: z.enum(['planejado', 'em-desenvolvimento', 'concluido']),
     trilha: trilhaSchema,
-    carta: z.never({ message: 'o MDX não declara "carta": ela vem de src/content/baralho.ts' }).optional(),
+    arcano: z.enum(ARCANO_IDS, { message: 'arcano ausente ou fora da tabela de arcanos' }),
     resumo: z.string().max(160),
     papel: z.string(),
     tecnologias: z.array(z.string()),
@@ -100,7 +100,7 @@ const criarBase = (imagem: SchemaImagem) =>
 export const projetoBaseSchema = criarBase(imagemPadrao);
 export type DadosProjeto = z.output<typeof projetoBaseSchema>;
 
-/** Regras 1, 2 e 5 (por entrada) + warning de [PENDENTE]. */
+/** Regras 1, 2 e 5 (por entrada) + warning de [PENDENTE]. A regra 3 vem do enum. */
 export function refinarProjeto(d: DadosProjeto, ctx: z.RefinementCtx, aviso: Aviso = avisoPadrao): void {
   if (d.resultado !== undefined && d.status !== 'concluido')
     ctx.addIssue({
@@ -167,61 +167,23 @@ export interface EntradaValidavel {
   body?: string | undefined;
 }
 
-type TabelaCartas = Readonly<Record<string, string>>;
-
-/** Regras do baralho: a tabela é coerente e cada projeto tem (ou não tem) carta conforme o status. Devolve erros. */
-export function validarBaralho(entradas: readonly EntradaValidavel[], tabela: TabelaCartas = CARTA_POR_SLUG): string[] {
-  const erros: string[] = [];
-  const donos = new Map<string, string>();
-  for (const [slug, id] of Object.entries(tabela)) {
-    if (!ehCartaId(id)) {
-      erros.push(`baralho: carta "${id}" de "${slug}" não existe`);
-      continue;
-    }
-    if (id === CARTA_PERFIL) erros.push(`baralho: "${id}" é reservada para o perfil e não pode ser de "${slug}"`);
-    if (id.endsWith('-paus'))
-      erros.push(`baralho: "${id}" é de Paus, naipe das ferramentas, e não pode ser de "${slug}"`);
-    if (id === 'coringa' && slug !== SLUG_CORINGA)
-      erros.push(`baralho: o coringa é só de "${SLUG_CORINGA}", não de "${slug}"`);
-    if (slug === SLUG_CORINGA && id !== 'coringa')
-      erros.push(`baralho: "${SLUG_CORINGA}" só pode ser o coringa, não "${id}"`);
-    const dono = donos.get(id);
-    if (dono) erros.push(`baralho: carta "${id}" repetida em "${dono}" e "${slug}"`);
-    else donos.set(id, slug);
-  }
-  for (const { id, data } of entradas) {
-    const temCarta = Object.hasOwn(tabela, data.slug);
-    if (data.status === 'planejado' && temCarta)
-      erros.push(`baralho: ${id} está "planejado" e não pode ter carta ("${tabela[data.slug]}")`);
-    if (data.status !== 'planejado' && !temCarta) erros.push(`baralho: ${id} está "${data.status}" e não tem carta`);
-  }
-  return erros;
-}
-
-/** Toda carta da tabela tem um MDX. Só vale para o acervo completo, por isso fica fora de validarColecao. */
-export function validarCobertura(
-  entradas: readonly EntradaValidavel[],
-  tabela: TabelaCartas = CARTA_POR_SLUG,
-): string[] {
-  const slugs = new Set(entradas.map((e) => e.data.slug));
-  return Object.entries(tabela)
-    .filter(([slug]) => !slugs.has(slug))
-    .map(([slug, id]) => `baralho: a carta "${id}" aponta para "${slug}", que não tem MDX`);
-}
-
-/** Regras de coleção: 4 (slug duplicado), 6 (seções do estudo de caso) e baralho. Devolve erros. */
+/** Regras de coleção: 4 (arcano/slug duplicado) e 6 (seções do estudo de caso). Devolve erros. */
 export function validarColecao(entradas: readonly EntradaValidavel[]): string[] {
   const erros: string[] = [];
   const porSlug = new Map<string, string>();
+  const porArcano = new Map<string, string>();
   for (const e of entradas) {
-    const { slug } = e.data;
+    const { slug, arcano } = e.data;
     const s = porSlug.get(slug);
     if (s) erros.push(`regra 4: slug "${slug}" duplicado em ${s} e ${e.id}`);
     else porSlug.set(slug, e.id);
+    const a = porArcano.get(arcano);
+    if (a) erros.push(`regra 4: arcano "${arcano}" duplicado em ${a} e ${e.id}`);
+    else porArcano.set(arcano, e.id);
     if (e.data.estudoDeCaso) {
       const faltam = secoesAusentes(e.body ?? '');
       if (faltam.length) erros.push(`regra 6: ${e.id} tem estudoDeCaso sem as seções: ${faltam.join(', ')}`);
     }
   }
-  return [...erros, ...validarBaralho(entradas)];
+  return erros;
 }

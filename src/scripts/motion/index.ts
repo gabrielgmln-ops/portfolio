@@ -1,16 +1,16 @@
 // Entrada do movimento (importada pelo Layout, depois de ativar.ts). Tudo depende de html.js-motion.
 import { movimentoPronto } from './ativar';
 import { abertura } from './abertura';
-import './ancoras';
-import './cartas';
-import { entradas } from './entradas';
+import { cursor } from './cursor';
 import { logs } from './log';
+import { revelar } from './revelar';
+import './rolagem';
 import { aCadaPagina, comMovimento } from './util';
 
 aCadaPagina(() => {
   movimentoPronto();
   if (!comMovimento()) return;
   logs();
-  entradas();
-  abertura();
+  cursor();
+  abertura(revelar);
 });

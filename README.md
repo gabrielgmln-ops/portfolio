@@ -1,4 +1,4 @@
-# Portfólio — Gabriel Moraes (Baralho)
+# Portfólio — Gabriel Moraes (Registro + Tarô)
 
 Astro 7 + TypeScript estrito, content collections com Zod, MDX. Quase zero JS no cliente.
 
@@ -21,9 +21,7 @@ Verificações (as mesmas da CI): `pnpm lint`, `pnpm format:check`, `pnpm check`
 ## Adicionar um projeto
 
 Crie `src/content/projetos/<slug>.mdx` com o frontmatter do schema (`src/lib/validacao.ts`).
-A carta não fica no MDX: acrescente o slug em `src/content/baralho.ts`, com uma carta livre (♠ plataforma
-bancária, ♦ comércio exterior, ♥ pessoas e comunidade). Projeto `planejado` fica sem carta. Carta repetida, de ♣,
-ou projeto visível sem carta falham o build. Texto desconhecido = `"[PENDENTE]"`
+O `arcano` tem de existir em `src/content/arcanos.ts` e não pode repetir. Texto desconhecido = `"[PENDENTE]"`
 (vira `undefined`, com warning no build). `[PREENCHER]` em qualquer lugar falha o build.
 Com `estudoDeCaso: true`, o corpo precisa das seções `## Problema`, `## Decisões`, `## Testes`,
 `## Resultado` e `## Limitações`.

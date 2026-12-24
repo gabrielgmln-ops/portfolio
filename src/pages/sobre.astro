@@ -3,9 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import Sobre from '../components/Sobre.astro';
 import Timeline from '../components/Timeline.astro';
 import SkillGroup from '../components/SkillGroup.astro';
-import { getCompetencias, getMarcos, getPerfil, type Project } from '../ui/baralho';
+import { getCompetencias, getMarcos, getPerfil, type Project, type Trilha } from '../lib/conteudo';
 
-type Trilha = Project['trilha'][number];
 const perfil = getPerfil();
 const marcos = await getMarcos();
 const competencias = await getCompetencias();
@@ -33,7 +32,7 @@ const trajetoria = marcos.filter((m) => m.tipo !== 'formacao');
   <Sobre nivel="h1" id="quem" />
 
   {trajetoria.length > 0 && (
-    <section class="s mesa" aria-labelledby="titulo-trajetoria">
+    <section class="s px" aria-labelledby="titulo-trajetoria">
       <div class="rotulo mono">
         <h2 id="titulo-trajetoria">Trajetória</h2>
         <span>Marcos</span>
@@ -43,7 +42,7 @@ const trajetoria = marcos.filter((m) => m.tipo !== 'formacao');
   )}
 
   {formacao.length > 0 && (
-    <section class="s mesa" aria-labelledby="titulo-formacao">
+    <section class="s px" aria-labelledby="titulo-formacao">
       <div class="rotulo mono">
         <h2 id="titulo-formacao">Formação</h2>
         <span>Estudos</span>
@@ -53,7 +52,7 @@ const trajetoria = marcos.filter((m) => m.tipo !== 'formacao');
   )}
 
   {grupos.size > 0 && (
-    <section class="s mesa" id="competencias" aria-labelledby="titulo-competencias">
+    <section class="s px" aria-labelledby="titulo-competencias">
       <div class="rotulo mono">
         <h2 id="titulo-competencias">Competências</h2>
         <span>Cada item leva à prova</span>

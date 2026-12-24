@@ -6,7 +6,7 @@
 <dialog class="ampliador" aria-label="Tela ampliada" data-ampliador>
   <div class="ampliador__area" role="region" aria-label="Imagem ampliada, com rolagem" tabindex="0"></div>
   <form method="dialog">
-    <button class="botao" type="submit" autofocus>
+    <button class="pilula" type="submit" autofocus>
       Fechar
     </button>
   </form>
@@ -20,8 +20,8 @@
     max-height: calc(100dvh - 1.5rem);
     padding: 0.75rem;
     border: 1px solid var(--ouro);
-    border-radius: var(--raio);
-    background: var(--painel);
+    border-radius: 0.85rem;
+    background: var(--fundo-2);
     color: var(--texto);
     box-shadow: var(--sombra);
   }
@@ -31,7 +31,7 @@
     gap: 0.75rem;
   }
   .ampliador::backdrop {
-    background: #06180fcc;
+    background: #081111d9;
   }
   .ampliador__area {
     flex: 1;

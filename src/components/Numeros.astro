@@ -1,11 +1,13 @@
 ---
-// Números medidos de um projeto (metricas), já formatados em pt-BR.
-import type { Metrica } from '../ui/baralho';
+// Números grandes de um projeto (metricas). O HTML já traz o valor FINAL formatado em pt-BR;
+// o JS de movimento lê data-conta / data-casas / data-prefixo / data-sufixo e conta a partir de 0.
+import type { Metrica } from '../lib/conteudo';
 
 interface Props {
   metricas: Metrica[];
+  class?: string;
 }
-const { metricas } = Astro.props;
+const { metricas, class: classe } = Astro.props;
 const formatar = (m: Metrica): string =>
   `${m.prefixo ?? ''}${m.numero.toLocaleString('pt-BR', {
     minimumFractionDigits: m.casas ?? 0,
@@ -13,38 +15,40 @@ const formatar = (m: Metrica): string =>
   })}${m.sufixo ?? ''}`;
 ---
 
-<ul class="nums" role="list">
+<div class:list={['nums', classe]}>
   {metricas.map((m) => (
-    <li>
-      <b>{formatar(m)}</b>
+    <div>
+      <b data-conta={m.numero} data-casas={m.casas ?? 0} data-prefixo={m.prefixo} data-sufixo={m.sufixo}>
+        {formatar(m)}
+      </b>
       <span>{m.rotulo}</span>
-    </li>
+    </div>
   ))}
-</ul>
+</div>
 
 <style>
   .nums {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 1rem;
-    margin: 1.75rem 0;
-    padding: 0;
-    list-style: none;
+    border-top: 1px solid var(--linha);
+    margin: 2.5rem 0;
   }
-  li {
-    padding-left: 0.875rem;
-    border-left: 2px solid var(--ouro);
+  .nums div {
+    padding: 1.25rem 1rem 1.25rem 0;
+    border-bottom: 1px solid var(--linha);
   }
-  b {
+  .nums b {
     display: block;
-    font: 800 clamp(1.6rem, 1.3rem + 1vw, 2rem) / 1.1 var(--serifa);
-    font-feature-settings: 'lnum', 'tnum';
+    font: 300 clamp(2.2rem, 1.7rem + 1.4vw, 3.2rem) / 1 var(--serifa);
+    letter-spacing: -0.03em;
+    color: var(--ouro);
+    font-variant-numeric: tabular-nums;
   }
-  span {
+  .nums span {
     display: block;
-    margin-top: 0.3rem;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
     color: var(--texto-2);
-    font-size: var(--t-pequeno);
-    line-height: 1.4;
+    line-height: 1.35;
   }
 </style>

@@ -2,41 +2,42 @@ import type { ImageMetadata } from 'astro';
 
 export type Status = 'planejado' | 'em-desenvolvimento' | 'concluido';
 export type Trilha = 'bancos' | 'cyber' | 'comex' | 'variado';
-export type EstadoCarta = 'em-desenvolvimento' | 'revelada';
+export type EstadoCarta = 'verso' | 'em-desenvolvimento' | 'revelada';
+export type ArcanoId =
+  | 'louco'
+  | 'mago'
+  | 'sacerdotisa'
+  | 'imperatriz'
+  | 'imperador'
+  | 'hierofante'
+  | 'enamorados'
+  | 'carro'
+  | 'justica'
+  | 'eremita'
+  | 'roda'
+  | 'forca'
+  | 'enforcado'
+  | 'morte'
+  | 'temperanca'
+  | 'diabo'
+  | 'torre'
+  | 'estrela'
+  | 'lua'
+  | 'sol'
+  | 'julgamento'
+  | 'mundo';
 
-export type Naipe = 'espadas' | 'ouros' | 'copas' | 'paus';
-export type Valor = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6' | '5' | '4' | '3' | '2';
-export type CartaId = `${Valor}-${Naipe}` | 'coringa';
-
-export interface CartaBaralho {
-  id: CartaId;
-  /** ausente no coringa */
-  valor?: Valor;
-  /** ausente no coringa */
-  naipe?: Naipe;
-  simbolo: '♠' | '♦' | '♥' | '♣' | '★';
-  cor: 'preta' | 'vermelha' | 'dourada';
-  /** "Ás de Espadas", "Dama de Ouros", "Coringa" */
+export interface Arcano {
+  id: ArcanoId;
+  numeral: string;
   nome: string;
-}
-export interface CartaProjeto {
-  carta: CartaBaralho;
-  estado: EstadoCarta;
-  /** nome acessível: "Ás de Espadas: Ledger API, concluído" */
-  rotulo: string;
-}
-export interface GrupoNaipe {
-  naipe: Naipe;
-  titulo: string;
-  descricao: string;
-  projetos: Project[];
+  arte?: ImageMetadata;
 }
 export interface ImagemProjeto {
   src: ImageMetadata;
   alt: string;
   legenda?: string;
 }
-
 export interface GithubInfo {
   url: string;
   ultimoCommit: Date;
@@ -60,8 +61,7 @@ export interface Project {
   ordem: number;
   status: Status;
   trilha: Trilha[];
-  /** só nos visíveis; planejado não tem carta */
-  carta?: CartaBaralho;
+  arcano: Arcano;
   imagens?: ImagemProjeto[];
   /** undefined quando [PENDENTE] */
   resumo?: string;
@@ -95,6 +95,13 @@ export interface Milestone {
   descricao?: string;
   tipo: 'formacao' | 'trabalho' | 'projeto';
   planejado: boolean;
+}
+export interface Carta {
+  arcano: Arcano;
+  estado: EstadoCarta;
+  imagem: ImageMetadata;
+  verso: ImageMetadata;
+  alt: string;
 }
 export interface Perfil {
   nome: string;

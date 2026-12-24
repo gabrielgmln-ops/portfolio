@@ -1,29 +1,24 @@
 ---
-// Topo: marca, naipes e tema. O menu redondo aparece depois do hero (no celular, desde o topo).
-import { getPerfil } from '../ui/baralho';
+import { getPerfil } from '../lib/conteudo';
 const perfil = getPerfil();
-const [nome, ...resto] = perfil.nome.split(' ');
-const aqui = Astro.url.pathname.replace(/\/$/, '') || '/';
-const home = aqui === '/';
+const home = (Astro.url.pathname.replace(/\/$/, '') || '/') === '/';
 // Na home os links são âncoras; nas internas apontam para /#…
 const ancora = (id: string): string => (home ? `#${id}` : `/#${id}`);
 const links = [
-  { href: ancora('mao'), rotulo: 'A mão' },
-  { href: ancora('espadas'), rotulo: 'Espadas' },
-  { href: ancora('ouros'), rotulo: 'Ouros' },
-  { href: ancora('copas'), rotulo: 'Copas' },
+  { href: ancora('trabalho'), rotulo: 'Trabalho' },
+  { href: '/plataforma', rotulo: 'Plataforma' },
   { href: ancora('sobre'), rotulo: 'Sobre' },
   { href: ancora('contato'), rotulo: 'Contato' },
 ];
-const paginas = [
-  { href: '/projetos', rotulo: 'Projetos' },
-  { href: '/plataforma', rotulo: 'Plataforma' },
-];
 ---
 
-<header class="cab mesa">
+<header class="cab px" data-home={home ? '' : undefined}>
   <a class="marca" href="/" aria-label={`${perfil.nome}, início`}>
-    {nome} <em>{resto.join(' ')}</em>
+    <span aria-hidden="true">©</span>
+    <span class="giro" aria-hidden="true">
+      <span>Feito por Gabriel</span>
+      <span>{perfil.nome}</span>
+    </span>
   </a>
   <nav class="cab__nav" aria-label="Navegação principal">
     {links.map((l) => (
@@ -50,111 +45,145 @@ const paginas = [
 </button>
 <div class="veu" data-menu-veu></div>
 <aside class="painel" id="painel-menu" aria-label="Menu" inert data-menu-painel>
-  <nav aria-label="Menu lateral">
-    <a href="/" aria-current={home ? 'page' : undefined}>
-      Início
-    </a>
-    {[...links, ...paginas].map((l) => (
-      <a href={l.href} aria-current={l.href === aqui ? 'page' : undefined}>
-        {l.rotulo}
-      </a>
-    ))}
-  </nav>
-  <p class="painel__pe">
-    {perfil.linkedin && <a href={perfil.linkedin}>LinkedIn</a>}
+  <div>
+    <span class="mono painel__rotulo">Navegação</span>
+    <nav aria-label="Menu lateral">
+      <a href="/">Início</a>
+      {links.map((l) => (
+        <a href={l.href}>{l.rotulo}</a>
+      ))}
+    </nav>
+  </div>
+  <p class="mono painel__pe">
     {perfil.github && <a href={perfil.github.url}>GitHub</a>}
+    {perfil.linkedin && <a href={perfil.linkedin}>LinkedIn</a>}
     {perfil.email && <a href={`mailto:${perfil.email}`}>{perfil.email}</a>}
   </p>
 </aside>
 
 <style>
   .cab {
+    position: relative;
+    z-index: 20;
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    gap: 0 1.5rem;
-    min-height: 5rem;
+    column-gap: 2.2rem;
+    min-height: 5.5rem;
+  }
+  .cab[data-home] {
+    position: absolute;
+    inset: 0 0 auto;
   }
   .marca {
-    display: inline-flex;
+    display: flex;
+    gap: 0.35rem;
     align-items: center;
-    gap: 0.3em;
     min-height: 2.75rem;
-    margin-right: auto;
-    font: 600 1.25rem/1 var(--serifa);
+    font-size: 0.98rem;
+    overflow: hidden;
+  }
+  .giro {
+    display: inline-flex;
+    position: relative;
+    overflow: hidden;
+  }
+  .giro span {
+    transition: transform 0.6s var(--expo);
+  }
+  .giro span + span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    transform: translateY(105%);
   }
   .cab__nav {
+    margin-left: auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
+    gap: 2.2rem;
+    align-items: center;
+    font-size: 0.98rem;
   }
-  .cab__nav a {
+  nav a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--texto-2);
-    font-size: var(--t-pequeno);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  }
+  nav a::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.35rem;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--ouro);
+    transform: translateX(-50%) scale(0);
+    transition: transform 0.35s var(--saida);
   }
   .tema {
-    display: grid;
+    display: inline-grid;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    padding: 0;
-    border: 1px solid var(--linha-forte);
     border-radius: 50%;
+    border: 1px solid var(--linha-forte);
     background: none;
     cursor: pointer;
+    transition:
+      border-color 0.2s,
+      transform 0.6s var(--saida);
   }
   .tema svg {
     width: 1rem;
     height: 1rem;
   }
 
+  /* botão redondo que aparece depois do hero (.vis) */
   .menu-btn {
     position: fixed;
     right: var(--gutter);
-    top: 1.125rem;
+    top: 1.25rem;
     z-index: 60;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    border: 0;
+    background: var(--fundo-3);
+    color: #e9dec5;
+    cursor: pointer;
     display: grid;
     place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    padding: 0;
-    border: 1px solid var(--ouro);
-    border-radius: 50%;
-    background: var(--painel);
-    color: var(--texto);
-    cursor: pointer;
     transform: scale(0);
-    transition: transform 0.35s var(--saida);
+    transition:
+      transform 0.5s var(--expo),
+      background-color 0.3s;
+    box-shadow: 0 1rem 2rem -1rem #000a;
   }
   .menu-btn:global(.vis),
   .menu-btn:focus-visible,
   :global(html.aberto) .menu-btn {
-    transform: none;
-  }
-  .menu-btn:focus-visible {
-    border-radius: 50%;
+    transform: scale(1);
   }
   .menu-btn i,
   .menu-btn i::before {
     display: block;
-    width: 1.25rem;
-    height: 1.5px;
+    width: 1.5rem;
+    height: 1px;
     background: currentColor;
-    transition: transform 0.3s var(--saida);
-  }
-  .menu-btn i {
     position: relative;
-    transform: translateY(0.2rem);
+    transition: transform 0.4s var(--expo);
   }
   .menu-btn i::before {
     content: '';
     position: absolute;
     top: -0.4rem;
+  }
+  .menu-btn i {
+    transform: translateY(0.2rem);
   }
   :global(html.aberto) .menu-btn i {
     transform: rotate(45deg);
@@ -166,102 +195,120 @@ const paginas = [
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 55;
+    width: min(32rem, 100%);
+    background: var(--rodape);
+    color: var(--rodape-texto);
+    padding: 8rem 3.5rem 3rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 2rem;
-    width: min(26rem, 100%);
-    padding: 5.5rem 2.5rem 2rem;
     overflow-y: auto;
-    border-left: 1px solid var(--linha);
-    background: var(--feltro-2);
     transform: translateX(105%);
-    /* fora da tela também some para a busca na página e o leitor de tela (além do inert) */
-    visibility: hidden;
-    transition:
-      transform 0.45s var(--saida),
-      visibility 0s 0.45s;
+    transition: transform 0.8s var(--expo);
   }
   :global(html.aberto) .painel {
     transform: none;
-    visibility: visible;
-    transition: transform 0.45s var(--saida);
+  }
+  .painel__rotulo {
+    display: block;
+    color: var(--rodape-2);
+    border-bottom: 1px solid #ffffff1f;
+    padding-bottom: 1.25rem;
+    margin-bottom: 2rem;
   }
   .painel nav {
-    display: grid;
-    justify-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
   }
   .painel nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    font: 600 1.6rem/1.3 var(--serifa);
+    font: 300 clamp(2.6rem, 6vw, 3.6rem) / 1.15 var(--serifa);
+    letter-spacing: -0.03em;
+  }
+  .painel nav a::after {
+    left: -1.5rem;
+    top: 50%;
+    bottom: auto;
   }
   .painel__pe {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.25rem;
+    gap: 0.5rem 1.25rem;
     margin: 0;
-    color: var(--texto-2);
-    font-size: var(--t-pequeno);
+    color: var(--rodape-2);
   }
   .painel__pe a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
   }
+  /* véu sem opacity (redução de movimento: nada pode ficar translúcido) — só a cor muda */
   .veu {
     position: fixed;
     inset: 0;
     z-index: 50;
     background: transparent;
     pointer-events: none;
-    transition: background-color 0.35s;
+    transition: background-color 0.6s;
   }
   :global(html.aberto) .veu {
-    background: #0007;
+    background: #0006;
     pointer-events: auto;
   }
+
   @media (hover: hover) and (pointer: fine) {
-    .cab a:hover,
-    .painel a:hover {
-      color: var(--ouro-texto);
+    .marca:hover .giro span:first-child {
+      transform: translateY(-105%);
+    }
+    .marca:hover .giro span + span {
+      transform: none;
+    }
+    nav a:hover::after {
+      transform: translateX(-50%) scale(1);
+    }
+    .painel nav a:hover::after {
+      transform: translateY(-50%) scale(1);
     }
     .tema:hover {
       border-color: var(--ouro);
+      transform: rotate(180deg);
+    }
+    .menu-btn:hover {
+      background: #c9a96a;
+      color: #121a19;
     }
   }
-  @media (max-width: 55.99rem) {
-    /* o menu redondo assume: fica visível desde o topo, e o tema dá lugar a ele */
+  @media (max-width: 47.99rem) {
+    /* sem JS o painel não abre: a navegação fica numa segunda linha em vez de sumir */
     .cab {
-      padding-right: calc(var(--gutter) + 4rem);
+      column-gap: 1rem;
+      padding-top: 0.5rem;
     }
     .cab__nav {
-      display: none;
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+      gap: 1.1rem;
+      font-size: 0.92rem;
     }
     .menu-btn {
-      top: 0.875rem;
-      transform: none;
+      width: 3.75rem;
+      height: 3.75rem;
+      top: 1rem;
     }
-  }
-  @media (scripting: none) {
-    .menu-btn,
-    .tema {
-      display: none;
-    }
-    .cab {
-      padding-right: var(--gutter);
-    }
-    .cab__nav {
-      display: flex;
+    .painel {
+      padding: 6.5rem var(--gutter) 2rem 2.5rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .giro span,
+    nav a::after,
+    .tema,
     .menu-btn,
     .menu-btn i,
     .menu-btn i::before,
     .painel,
-    :global(html.aberto) .painel,
     .veu {
       transition: none;
     }
@@ -276,11 +323,6 @@ const paginas = [
   const raiz = document.documentElement;
   const el = <T extends Element>(s: string): T | null => document.querySelector<T>(s);
 
-  /** O véu cobre a página: com o menu aberto, Tab e leitor de tela também não chegam a ela. */
-  function isolarFundo(sim: boolean): void {
-    for (const f of document.querySelectorAll<HTMLElement>('.pular, .cab, main, body > footer')) f.inert = sim;
-  }
-
   function fechar(devolverFoco = true): void {
     const botao = el<HTMLButtonElement>('[data-menu-botao]');
     const painel = el<HTMLElement>('[data-menu-painel]');
@@ -289,7 +331,6 @@ const paginas = [
     botao?.setAttribute('aria-expanded', 'false');
     botao?.setAttribute('aria-label', 'Abrir menu');
     if (painel) painel.inert = true;
-    isolarFundo(false);
     atualizarVisivel();
     if (devolverFoco) botao?.focus();
   }
@@ -299,7 +340,6 @@ const paginas = [
     raiz.classList.add('aberto');
     botao?.setAttribute('aria-expanded', 'true');
     botao?.setAttribute('aria-label', 'Fechar menu');
-    isolarFundo(true);
     if (painel) {
       painel.inert = false;
       painel.querySelector<HTMLAnchorElement>('a')?.focus();

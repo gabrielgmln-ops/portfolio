@@ -1,14 +1,15 @@
 ---
-// Ficha técnica em linhas (Project.ficha).
-import type { LinhaFicha } from '../ui/baralho';
+// Ficha técnica estilo créditos (Project.ficha).
+import type { LinhaFicha } from '../lib/conteudo';
 
 interface Props {
   ficha: LinhaFicha[];
+  class?: string;
 }
-const { ficha } = Astro.props;
+const { ficha, class: classe } = Astro.props;
 ---
 
-<dl class="ficha-t">
+<dl class:list={['ficha-t mono', classe]}>
   {ficha.map((f) => (
     <div>
       <dt>{f.rotulo}</dt>
@@ -19,21 +20,22 @@ const { ficha } = Astro.props;
 
 <style>
   .ficha-t {
-    margin: 0 0 1.75rem;
+    margin: 0 0 2rem;
     border-top: 1px solid var(--linha);
-    font-size: 0.95rem;
   }
-  div {
-    display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+  .ficha-t div {
+    display: flex;
+    justify-content: space-between;
     gap: 1rem;
-    padding: 0.65rem 0;
+    padding: 0.6rem 0;
     border-bottom: 1px solid var(--linha);
+    font-size: 0.92rem;
   }
-  dt {
+  .ficha-t dt {
     color: var(--texto-3);
   }
-  dd {
+  .ficha-t dd {
     margin: 0;
+    text-align: right;
   }
 </style>

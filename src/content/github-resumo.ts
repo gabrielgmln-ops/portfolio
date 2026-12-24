@@ -1,4 +1,4 @@
-// O que o Coringa revela: o resumo do GitHub. Só fatos dos READMEs públicos de cada repositório.
+// O que a carta do Louco revela: o resumo do GitHub. Só fatos dos READMEs públicos de cada repositório.
 export type Grupo = 'Plataforma bancária' | 'Comércio exterior';
 
 export interface RepoResumo {
@@ -17,9 +17,9 @@ export const GRUPOS: Grupo[] = ['Plataforma bancária', 'Comércio exterior'];
 export const GITHUB_RESUMO = {
   usuario: 'gabrielgmln-ops',
   url: 'https://github.com/gabrielgmln-ops',
-  /** A frase do Coringa. */
+  /** A frase do Louco: o ponto zero, antes do primeiro passo. */
   leitura:
-    'O Coringa serve em qualquer jogo. Aqui ele abre o caderno de oficina: cada projeto registrado commit a commit, com testes, CI e dados sintéticos.',
+    'O Louco é a carta zero: o começo da jornada. Aqui ela abre o caderno de oficina, onde cada projeto ficou registrado commit a commit, com testes, CI e dados sintéticos.',
   repos: [
     {
       nome: 'Ledger API',

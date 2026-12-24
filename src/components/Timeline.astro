@@ -1,5 +1,5 @@
 ---
-import type { Milestone } from '../ui/baralho';
+import type { Milestone } from '../lib/conteudo';
 import { formatarMes, isoData } from '../ui/formato';
 
 interface Props {
@@ -46,7 +46,7 @@ const { marcos } = Astro.props;
     bottom: var(--s-2);
     width: 2px;
     height: calc(100% - var(--s-4));
-    stroke: var(--ouro);
+    stroke: var(--acento);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
@@ -63,13 +63,13 @@ const { marcos } = Astro.props;
     top: 0.45em;
     width: 10px;
     height: 10px;
-    border: 2px solid var(--ouro);
-    background: var(--feltro);
+    border: var(--traco-foco) solid var(--acento);
+    background: var(--fundo);
     transform: rotate(45deg);
   }
   .linha-tempo__marco[data-planejado]::before {
     border-style: dashed;
-    border-width: 1px;
+    border-width: var(--traco);
   }
   .linha-tempo__marco p {
     margin: 0;
@@ -78,7 +78,7 @@ const { marcos } = Astro.props;
     font-weight: 600;
   }
   .linha-tempo time {
-    color: var(--ouro-texto);
+    color: var(--acento);
   }
   @media (min-width: 48rem) {
     .linha-tempo__marco {

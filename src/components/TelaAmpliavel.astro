@@ -2,7 +2,7 @@
 // Tela de um projeto: miniatura num botão que abre a imagem grande no diálogo de Ampliador.astro.
 // A grande só é pedida no clique: aqui fica apenas o endereço dela.
 import { getImage, Picture } from 'astro:assets';
-import type { ImagemProjeto } from '../ui/baralho';
+import type { ImagemProjeto } from '../lib/conteudo';
 
 interface Props {
   imagem: ImagemProjeto;
@@ -67,7 +67,7 @@ const grande = await getImage({ src: imagem.src, format: 'webp', quality: 80 });
     height: 2.25rem;
     border: 1px solid var(--ouro);
     border-radius: 50%;
-    background: var(--painel);
+    background: var(--fundo-2);
     color: var(--texto);
   }
   .amplia__sinal svg {

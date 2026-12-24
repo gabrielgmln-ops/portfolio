@@ -1,59 +1,102 @@
 # Movimento
 
-Curvas e durações ficam em `src/styles/tokens.css` (`--saida`, `--virar`, `--expo`, `--dur-*`). O código fica em `src/scripts/motion/` e `src/styles/motion.css`, sem biblioteca: CSS e Web Animations API.
+Os tokens ficam em `src/styles/tokens.css`:
+
+- **Easing:** `--ease-out-quart` (entradas), `--ease-out-expo` (virar carta) e `--ease-in-out-cubic` (movimento em tela).
+- **Duração:** `--dur-micro` 140ms, `--dur-ui` 220ms, `--dur-carta` 650ms e `--dur-cena` 900ms.
 
 ## Regras
 
-- Só `transform` e `opacity` são animados. A barra do log, que usa `width`, é a exceção.
-- O conteúdo existe pronto no HTML. Nenhum CSS esconde algo à espera de script, então uma falha de JS não deixa nada invisível.
-- O script define só o ponto de partida. O destino é sempre o estilo da página, sem resíduo no fim.
-- Com `prefers-reduced-motion: reduce`, `html.js-motion` não é ligado e nada anima. A carta troca de face na hora.
-- Hover só com `(hover: hover) and (pointer: fine)`.
-- CSP: nada de `style=""` nem script inline. Valores dinâmicos entram por CSSOM ou WAAPI.
+- Só `transform` e `opacity` são animados. A exceção é `filter` na dessaturação, e só em hover.
+- Todo conteúdo está no HTML desde o primeiro paint. A animação parte do estado final (FLIP / `fill: backwards`).
+- Clique, tecla ou rolagem chamam `animation.finish()` (`scripts/motion/util.ts`). Há 250 ms de tolerância para a própria rolagem que trouxe o elemento à tela.
+- `will-change` só existe durante a animação.
+- Hover só dentro de `(hover: hover) and (pointer: fine)`.
+- Sem bibliotecas: CSS + Web Animations API. O Motion One não foi necessário.
 
-## Inventário
+| #   | O quê                                                                                 | Gatilho                                                                       | Duração / easing                                                     | Onde                            | Por quê                         | Com redução de movimento                                             |
+| --- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------- | ------------------------------- | -------------------------------------------------------------------- |
+| M1  | Distribuição da tiragem: as cartas saem da pilha do Roteiro até o leque               | home, 1ª vez por sessão (`sessionStorage`), quando a tiragem fica 35% visível | 520ms, `--ease-out-quart`, stagger de 70ms, teto de 5 cartas         | `scripts/motion/distribuir.ts`  | o baralho é "dado" ao visitante | não roda                                                             |
+| M2  | Virar a carta, `rotateY(180→0)`                                                       | clique/Enter na carta; também durante a M1                                    | `--dur-carta`, `--ease-out-expo`                                     | `scripts/motion/cartas.ts`      | a carta vira quando há prova    | não roda; a navegação é normal                                       |
+| M3  | Elevação de −6px + inclinação de ±6° seguindo o ponteiro (rAF, variáveis `--rx/--ry`) | hover com mouse; no foco, só a elevação                                       | entrada em `--dur-ui` com `ease`; volta em 220ms                     | `TarotCard.astro` + `cartas.ts` | peso físico                     | sem transição e sem inclinação                                       |
+| M4  | Brilho de folha de ouro (faixa a 18%, `screen`, `mask`)                               | a carta `revelada` fica 60% visível; uma vez                                  | `--dur-cena`, `--ease-in-out-cubic`                                  | `TarotCard.astro` + `cartas.ts` | marca o que está comprovado     | não roda                                                             |
+| M5  | View Transition home → projeto (a carta vira a capa)                                  | navegação (`<ClientRouter />`)                                                | grupo em 420ms com `--ease-in-out-cubic`; crossfade da raiz em 200ms | `motion.css` + `cartas.ts`      | continuidade espacial           | `animation: none`                                                    |
+| M6  | Revelação das seções do estudo de caso (`opacity` .0→1, `translateY` 12px→0)          | rolagem, `animation-timeline: view()`, `entry 0%–40%`                         | linear sobre o progresso da rolagem                                  | `motion.css`                    | ritmo de leitura                | a regra só existe em `no-preference`; sem suporte, tudo fica visível |
+| M7  | Contador de 0 até `resultadoNumero`                                                   | o bloco Resultado fica 60% visível                                            | 1200ms, aproximação de expo-out (`1−2^−10t`) em rAF                  | `scripts/motion/contador.ts`    | dá peso à prova                 | não roda; o número final já está no HTML                             |
+| M8  | 404: a carta de cabeça para baixo se endireita até 172°                               | carregamento                                                                  | `--dur-carta`, `--ease-out-quart`                                    | `motion.css`                    | humor contido                   | fica direto em 172°                                                  |
 
-| #   | Animação                      | Gatilho                                       | Especificação                                                                                           | Onde                              | Movimento reduzido      |
-| --- | ----------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------- |
-| M0  | Abertura "Olá / Hello / Hola" | home, primeira visita da sessão               | 240 ms por palavra e cortina de 400 ms; não recebe cliques                                              | `abertura.ts`, `Abertura.astro`   | não aparece             |
-| M1  | Dar as cartas                 | a cortina da M0 começa a subir                | 5 cartas saem de baixo do monte, 480 ms cada, intervalo de 60 ms; clique ou tecla termina na hora       | `distribuir.ts`                   | leque pronto            |
-| M2  | Abrir o leque                 | hover ou foco pelo teclado                    | rotação × 1,35 e −8 px, `--dur-leque`                                                                   | `LequeCartas.astro`               | muda sem transição      |
-| M3  | Virar                         | clique, toque, Enter ou Espaço                | `rotateY(180deg)` em 600 ms, transição CSS que pode ser interrompida                                    | `CartaBaralho.astro`, `cartas.ts` | troca de face na hora   |
-| M4  | Entrada das seções            | o elemento abaixo da dobra entra na tela      | 12 px e, nas cartas, 2° alternados; 420 ms, intervalo de 40 ms entre vizinhos, uma vez por carregamento | `entradas.ts`                     | não roda                |
-| M5  | Carta → capa                  | navegação entre lista e projeto               | View Transition de 420 ms; o resto da página faz crossfade de 200 ms                                    | `motion.css`, `cartas.ts`         | troca direta            |
-| —   | Log de transações             | o log entra na tela, ou botão "Rodar de novo" | 1.000 transferências ilustrativas em cerca de 3,4 s; termina sempre no resultado medido                 | `log.ts`                          | estado final, sem botão |
-| —   | Rolagem até a âncora          | clique num link `#…` da própria página        | rolagem suave nativa                                                                                    | `ancoras.ts`, `motion.css`        | salto direto            |
+## Desvios conscientes
 
-## Ganchos
+- **M5 sem `transition:name`.** A diretiva do Astro gera um `<style>` inline, que a CSP (`style-src 'self'`) bloqueia; o teste e2e acusou. O nome vai em `data-vt` e é aplicado por CSSOM (`style.setProperty('view-transition-name', …)`), que a CSP permite.
+- **M6 "uma vez por seção".** Uma animação ligada à rolagem é reversível: ao rolar de volta, a seção refaz o trecho de entrada. Ela nunca termina invisível.
+- **M7 e acessibilidade.** O texto animado é `aria-hidden` e uma cópia `sr-only` traz o resultado completo. Vários leitores de tela ignoram `aria-label` num `<span>` sem papel.
 
-| Gancho                                          | Quem põe                                       | Para quê                                                                 |
-| ----------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------ |
-| `html.js-motion`, `html[data-intro]`            | `public/movimento.js`, antes do primeiro paint | há JS sem redução de movimento; a sessão ainda não viu a abertura        |
-| `[data-leque]`, `.leque__slot`, `.leque__monte` | `LequeCartas.astro`                            | M1. O monte é `display: none` fora da distribuição                       |
-| `data-entra` ou `data-entra="carta"`            | páginas                                        | M4. Só o valor `carta` recebe rotação. Um gancho não vai dentro de outro |
-| `data-carta`, `data-slug`, `data-vt`            | `CartaBaralho.astro`                           | M3 e M5                                                                  |
-| `data-log`, `data-log-reiniciar`                | `LogTransacoes.astro`                          | log                                                                      |
+## Medições
 
-## Decisões
+Quadro a quadro com `requestAnimationFrame`, no Chromium headless do Playwright, em 1440×900, com 70 quadros:
 
-- **M5 sem `transition:name`:** a diretiva do Astro gera um `<style>` inline, que a CSP bloqueia. O nome entra por CSSOM, em uma carta só por página, porque nomes repetidos cancelam a transição.
-- **Rolagem suave só durante o clique:** ligada o tempo todo, ela faria o "voltar" do navegador deslizar a página inteira, já que o ClientRouter restaura a posição com `scrollTo()`.
-- **Seguro de 2,5 s:** se o módulo principal não carregar, `ativar.ts` desliga `html.js-motion` e a abertura some.
+| Cena                                    | Maior intervalo entre quadros | Quadros > 25 ms |
+| --------------------------------------- | ----------------------------- | --------------- |
+| M3, inclinação (40 movimentos de mouse) | 16,8 ms                       | 0               |
+| M1 + M2, distribuição e virada          | 16,8 ms                       | 0               |
 
-## O que saiu da versão anterior
+### Gravação com GPU real (23/10/2026)
 
-Lenis, letreiro, prévia que segue o cursor, botões magnéticos, declaração palavra por palavra, contadores, revelação por `animation-timeline` e a inclinação pelo ponteiro. Perderam a função no desenho novo, ou dependiam de esconder conteúdo antes de animar.
+Trace do DevTools (`devtools.timeline` + `gpu` + `viz`) num Chrome visível, com a GPU desta máquina (ANGLE, AMD Radeon RX 5500 XT, D3D11), em 1440×900. Script: `scripts/gravar-traces.mjs`. Os traces brutos ficam em `qa/traces/` (fora do git, ~30 MB); abra-os no painel Performance do DevTools.
 
-## Medições (23/12/2026)
+| Cena                                         | Maior tarefa na main thread | Tarefas > 16,7 ms | Maior intervalo entre quadros | Quadros > 25 ms |
+| -------------------------------------------- | --------------------------- | ----------------- | ----------------------------- | --------------- |
+| M3, inclinação (120 movimentos de mouse)     | 4,1 ms                      | 0                 | 30,3 ms                       | 1               |
+| M2, virada de todas as cartas                | 1,3 ms                      | 0                 | 13,6 ms                       | 0               |
+| M1, distribuição + virada (antes do ajuste)  | 3,3 ms                      | 0                 | 33,5 ms                       | 2               |
+| M1, distribuição + virada (depois do ajuste) | 3,8 ms                      | 0                 | 30,4 ms                       | 1               |
 
-Chromium headless do Playwright, 1440 × 900, home construída e servida com os cabeçalhos do `vercel.json`.
+**Nenhum quadro longo é causado por JavaScript:** a main thread nunca passa de 4,1 ms.
 
-| O quê                                                      | Resultado                                                                |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| M0, da primeira palavra ao fim da cortina                  | cerca de 1,13 s; de 1,42 a 1,54 s contando a carga da página (20 cargas) |
-| M0 na segunda carga da mesma sessão                        | ausente                                                                  |
-| Cliques durante a M0                                       | chegam ao link que está por baixo                                        |
-| Leque depois da M1, comparado com o leque só com CSS       | idêntico                                                                 |
-| Elementos `data-entra` com `transform` ou `opacity` no fim | 0 de 15                                                                  |
-| M5                                                         | 420 ms, com o grupo da carta nomeado                                     |
-| Movimento reduzido                                         | 0 animações, 0 elementos translúcidos                                    |
+- **M1.** Os dois quadros lentos eram raster na GPU (`RendererRasterWorker`, 15 e 32 ms): as faces da carta eram decodificadas e rasterizadas na hora em que começavam a se mover. Agora as imagens da tiragem são carregadas e decodificadas em tempo ocioso, antes da distribuição, e o `scale()` saiu dos keyframes. Sobrou 1 quadro de ~30 ms, ~295 ms após o início, quando o verso vira para a tela e a GPU rasteriza essa camada 3D pela primeira vez.
+- **M3.** O único quadro de 30 ms não tem tarefa longa em nenhuma thread; foi o ritmo dos eventos de mouse sintéticos do Playwright.
+
+## Ganchos v7
+
+O redesenho v7 entrega **marcação + CSS estático + estados finais**. Sem JS (ou com `prefers-reduced-motion: reduce`) tudo aparece no estado final. O "escondido antes de animar" só vale sob **`html.js-motion`**, classe que o time de movimento põe no `<html>` quando há JS e não há redução de movimento (por arquivo externo ou módulo; a CSP proíbe script inline). Nada usa `opacity < 1` no estado de repouso.
+
+| Gancho                                      | Onde                                             | Estado sem JS                                                                            | O que o movimento faz                                                                                                                                                                                   |
+| ------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.intro` (+ `.sai`)                         | `Abertura.astro` (só na home, `Layout abertura`) | `display: none`                                                                          | exibe com `html.js-motion[data-intro]` (atributo posto antes do paint se a sessão ainda não viu), troca "Olá/Hello/Hola", adiciona `.sai` e remove                                                      |
+| `.hero.on`                                  | `Hero.astro`                                     | cartas no leque                                                                          | sem `.on`, sob `js-motion`, as `.carta` ficam em `opacity:0; rotate(0) translate(0,35%) scale(.9)`; `.on` dispara a entrada com atraso por par (c2/c4 .08s, c1/c5 .16s)                                 |
+| `.leque .carta` c1–c5                       | `Hero.astro`                                     | posições `--r/--x/--y`; hover abre mais (só `hover:hover` + `pointer:fine`)              | inclinação discreta opcional (nunca no toque)                                                                                                                                                           |
+| `[data-letreiro]` (`.letreiro__trilho`)     | `Hero.astro`                                     | parado, 4 cópias (3 `aria-hidden`)                                                       | `transform: translateX()` contínuo, sentido pela rolagem; Lenis                                                                                                                                         |
+| `.local__globo svg`                         | `Hero.astro`                                     | parado                                                                                   | já gira com CSS sob `js-motion`                                                                                                                                                                         |
+| `[data-palavras]`                           | `Declaracao.astro`                               | frase inteira                                                                            | quebrar em `<span class="w"><span>palavra</span></span>` (o `<em>` inteiro vira uma palavra); `transition-delay` por palavra via CSSOM; `.declara.on` revela                                            |
+| `.sobe` / `.mask` / `.retrato` / `.declara` | vários                                           | visíveis                                                                                 | `IntersectionObserver` adiciona `.on`                                                                                                                                                                   |
+| `.nums b[data-conta]`                       | `Numeros.astro`                                  | valor final pt-BR                                                                        | contar de 0 até `data-conta`, com `data-casas`, `data-prefixo`, `data-sufixo`; R$ 0,00 não conta                                                                                                        |
+| `figure.log[data-log]`                      | `LogTransacoes.astro`                            | "concluído", `1.000 / 1.000`, `R$ 0,00`, barra 100%, 12 linhas ilustrativas fixas        | `.rodando` (pisca o ponto), reescreve `.log__linhas`, `.log__barra i` (width via CSSOM), `.f-proc`, `.f-dif`, `.log__estado`; botão `[data-log-reiniciar]` só aparece sob `js-motion`                   |
+| `.indice a[data-preview]`                   | `Indice.astro`                                   | link simples; no toque/sem hover a miniatura `.mini` aparece na linha                    | lê `data-preview` (URL webp 416px) e `data-preview-alt`; move `.preview` (img interna) e `.ver` (fixos, `aria-hidden`, em `PreviaCursor.astro`) e alterna `.vis` — só em `hover:hover` + `pointer:fine` |
+| `.magnetico`                                | `.redondo` e `.pilula` apenas                    | parado                                                                                   | deslocamento magnético (fatores .35 / .22 do protótipo)                                                                                                                                                 |
+| `.menu-btn.vis`, `html.aberto`              | `Header.astro`                                   | já funciona (script do componente: abre/fecha, `inert`, `aria-expanded`, Esc, véu, foco) | nada obrigatório; Lenis deve chamar o fechamento ao rolar para âncora (basta clicar no link: o script já fecha)                                                                                         |
+| `[data-vt]`                                 | `CartaArcano.astro`, `.mini` do índice           | nome aplicado via CSSOM por `scripts/motion/cartas.ts`                                   | a View Transition carta → capa; o leque da home e a capa do projeto têm o mesmo `carta-<slug>`                                                                                                          |
+| `[data-relogio]`                            | `Footer.astro`                                   | hora do build; o script do componente atualiza a cada 30 s                               | —                                                                                                                                                                                                       |
+
+`transition:name` não é usado: o Astro geraria `<style>` inline (CSP). Continua o `data-vt` + CSSOM (ver "Desvios conscientes").
+
+`distribuir.ts` e `contador.ts` foram removidos (sem alvo desde que `Tiragem`, `Roteiro` e `TarotCard` saíram).
+
+## Inventário v7 (implementado)
+
+Entrada: `Layout.astro` importa `scripts/motion/ativar.ts` e `scripts/motion/index.ts` num `<script>` de módulo (Astro o põe no `<head>`; nada inline). `ativar.ts` põe `html.js-motion` (e `data-intro`, se a sessão ainda não viu a abertura) **só sem** `prefers-reduced-motion: reduce`, reaplica em `astro:after-swap` e tem um seguro: se `index.ts` não sinalizar em 2,5 s, tira `js-motion` (nada fica escondido se o JS falhar). Um laço rAF único sob demanda (`util.ts`: `registrar`/`acordar`) dorme quando nenhuma tarefa precisa de quadros. Lenis vem do npm (`lenis` 1.3.11 fixo).
+
+| O quê                                                           | Arquivo                                | Gatilho                                                                           | Duração / valores                                                                                                                                                                                                                  | Com redução de movimento                 |
+| --------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Abertura Olá → Hello → Hola + cortina curva                     | `abertura.ts`                          | carga da home, 1× por sessão (`sessionStorage` `abertura-vista`)                  | 240 ms por palavra, cortina 400 ms; some ~1,1 s após o script rodar (~1,4 s desde a navegação); `.hero.on` 120 ms após a cortina começar                                                                                           | não aparece; `.hero.on` direto           |
+| Entrada do leque                                                | CSS do Hero (`.hero.on`)               | fim da abertura (ou já na carga)                                                  | 1,2 s expo, atrasos .08/.16 s                                                                                                                                                                                                      | estado final                             |
+| Letreiro                                                        | `rolagem.ts`                           | contínuo enquanto o hero está na tela (IntersectionObserver)                      | ~36 px/s, inverte o sentido com a rolagem; volta de 1 cópia sem salto                                                                                                                                                              | parado                                   |
+| Rolagem suave                                                   | `rolagem.ts` (Lenis)                   | roda, toque, âncoras `#…`                                                         | duration 1.1, out-quart; âncora: offset −20 px, `pushState`, foco no alvo ao terminar; o painel fecha pelo script do Header                                                                                                        | rolagem nativa, sem Lenis                |
+| Revelações `.sobe` `.mask` `.declara` `.retrato` `.nums` `.log` | `revelar.ts`                           | IntersectionObserver, `rootMargin -12%` em baixo; o que já ficou acima é revelado | CSS dos componentes (.8–1 s)                                                                                                                                                                                                       | tudo visível                             |
+| Declaração palavra por palavra                                  | `revelar.ts`                           | `.declara.on`                                                                     | 22 ms por palavra; `<em>` é uma palavra; o leitor de tela lê uma cópia `.sr-only` com a frase inteira (a parte visual fica `aria-hidden`)                                                                                          | frase intacta, sem quebra                |
+| Contadores `.nums b[data-conta]`                                | `revelar.ts`                           | `.nums` visível                                                                   | 1,4 s out-quart, pt-BR; o texto final é o do HTML (`data-final`); valor 0 só aparece                                                                                                                                               | valor final do HTML                      |
+| Log de transações                                               | `log.ts`                               | `.log` visível pela 1ª vez; botão "Rodar de novo"                                 | 1.000 transferências em ~3,4 s (12 por tique de 40 ms), ~18% recusadas, c01–c10, R$ 0,01–300,00; fecha sempre em `1.000 / 1.000` e `R$ 0,00`; `aria-live="polite"` ligado só depois de "rodando", então só "concluído" é anunciado | estado final do HTML, sem botão          |
+| Magnético `.magnetico`                                          | `cursor.ts`                            | ponteiro (mouse)                                                                  | fator .35 redondo, .22 pílula; volta em .7 s                                                                                                                                                                                       | desligado (e no toque)                   |
+| Prévia no índice                                                | `cursor.ts`                            | `pointerenter` em `a[data-preview]`                                               | lerp .14; laço só enquanto o cursor está no índice e a prévia não assentou                                                                                                                                                         | desligada (e no toque: `.mini` na linha) |
+| Tilt das cartas do leque                                        | `cartas.ts`                            | ponteiro fino                                                                     | até 8°                                                                                                                                                                                                                             | desligado                                |
+| View Transition carta → capa                                    | `cartas.ts` (`data-vt`) + `motion.css` | navegação                                                                         | 420 ms                                                                                                                                                                                                                             | sem animação                             |
+| Revelação do estudo de caso, carta da 404                       | `motion.css`                           | `animation-timeline: view()` / carga                                              | —                                                                                                                                                                                                                                  | estado final                             |

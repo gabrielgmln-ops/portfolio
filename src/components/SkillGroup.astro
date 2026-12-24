@@ -1,6 +1,6 @@
 ---
 // Competências de uma categoria. Item sem projeto que o comprove não é renderizado.
-import type { Project } from '../ui/baralho';
+import type { Project } from '../lib/conteudo';
 
 interface Props {
   titulo: string;
@@ -25,14 +25,6 @@ const itens = Astro.props.itens.filter((i): i is { nome: string; projeto: Projec
 )}
 
 <style>
-  .competencias {
-    margin-top: 2rem;
-  }
-  .competencias a {
-    text-decoration: underline;
-    text-decoration-color: var(--ouro);
-    text-underline-offset: 0.25em;
-  }
   .competencias ul {
     list-style: none;
     padding: 0;

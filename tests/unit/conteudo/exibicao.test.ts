@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest';
 import * as core from '../../../src/lib/conteudo-core';
 import { dados, recursos } from './fixtures';
 
-const planejados = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
+const arcs = ['mago', 'sacerdotisa', 'imperador', 'hierofante', 'enamorados', 'carro', 'eremita'] as const;
 const entradas = [
-  ...planejados.map((slug, i) => ({ id: slug, data: dados({ slug, ordem: 10 + i }) })),
-  { id: 'dev', data: dados({ slug: 'dev', ordem: 0, status: 'em-desenvolvimento', ano: 2025 }) },
+  ...arcs.map((a, i) => ({ id: a, data: dados({ slug: a, arcano: a, ordem: 10 + i }) })),
+  { id: 'dev', data: dados({ slug: 'dev', arcano: 'louco', ordem: 0, status: 'em-desenvolvimento', ano: 2025 }) },
   {
     id: 'ok',
     data: dados({
       slug: 'ok',
+      arcano: 'justica',
       ordem: 7,
       status: 'concluido',
       resultado: 'r',
@@ -53,6 +54,17 @@ describe('regras de exibição', () => {
     expect(p.tecnologias).toEqual(['TS']);
     expect(JSON.stringify(p)).not.toContain('[PENDENTE]');
     expect(avisos.length).toBeGreaterThan(0);
+  });
+  it('carta: planejado→verso; concluido→revelada com arte; alt nunca vazio', () => {
+    const pl = core.carta(core.roteiro(entradas, recursos)[0]!, recursos.verso);
+    expect(pl.estado).toBe('verso');
+    expect(pl.imagem.src).toBe('verso');
+    const ok = core.carta(core.projetoPorSlug(entradas, recursos, 'ok')!, recursos.verso);
+    expect(ok.estado).toBe('revelada');
+    expect(ok.imagem.src).toBe('justica');
+    const dev = core.carta(core.projetoPorSlug(entradas, recursos, 'dev')!, recursos.verso);
+    expect(dev.estado).toBe('em-desenvolvimento');
+    for (const c of [pl, ok, dev]) expect(c.alt.length).toBeGreaterThan(0);
   });
 });
 

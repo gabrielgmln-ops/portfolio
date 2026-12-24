@@ -1,4 +1,4 @@
-// Log de transações: ao aparecer pela primeira vez, simula 1.000 transferências (ilustrativas) em ~3,4 s.
+// Log de transações: ao aparecer, simula 1.000 transferências (ilustrativas) em ~3,4 s.
 // O estado final é sempre o medido: 1.000 / 1.000 e diferença R$ 0,00.
 const TOTAL = 1000;
 const PASSO = 12; // transferências por tique
@@ -40,6 +40,7 @@ export function logs(): void {
     const est = log.querySelector<HTMLElement>('.log__estado');
     if (!lin || !barra || !proc || !dif || !est) continue;
     let timer = 0;
+    let rodou = false;
     const fechar = (): void => {
       clearInterval(timer);
       timer = 0;
@@ -73,20 +74,12 @@ export function logs(): void {
         if (n >= TOTAL) fechar();
       }, TIQUE);
     };
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        rodar();
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    );
-    io.observe(log);
+    log.addEventListener('visivel', () => {
+      if (rodou) return;
+      rodou = true;
+      rodar();
+    });
     log.querySelector('[data-log-reiniciar]')?.addEventListener('click', rodar);
-    const parar = (): void => {
-      io.disconnect();
-      clearInterval(timer);
-    };
-    document.addEventListener('astro:before-swap', parar, { once: true });
+    document.addEventListener('astro:before-swap', () => clearInterval(timer), { once: true });
   }
 }

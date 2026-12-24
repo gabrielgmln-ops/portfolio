@@ -1,48 +1,59 @@
 ---
-import CostasBaralho from '../components/CostasBaralho.astro';
+import { Picture } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import { getPerfil } from '../ui/baralho';
+import { getCarta, getPerfil, getProjeto } from '../lib/conteudo';
 
 const perfil = getPerfil();
+const louco = await getProjeto('portfolio');
+const carta = louco ? getCarta(louco) : undefined;
 ---
 
 <Layout titulo={`Página não encontrada · ${perfil.nome}`} descricao="Página não encontrada." noindex>
-  <section class="s mesa perdida">
-    <CostasBaralho class="perdida__carta" carregar="eager" />
-    <div>
-      <p class="sobretitulo">Página não encontrada</p>
-      <h1 class="titulo">
-        Esta carta não está <em>no baralho</em>.
-      </h1>
-      <p class="apoio">O endereço pode ter mudado ou nunca ter existido.</p>
-      <div class="links">
-        <a class="botao botao--cheio" href="/">
-          Voltar ao início
-        </a>
-        <a class="botao" href="/projetos">
-          Ver os projetos
-        </a>
+  <section class="secao envoltorio nao-achada">
+    {carta && (
+      <div class="nao-achada__carta carta-errada" aria-hidden="true">
+        <Picture
+          src={carta.imagem}
+          alt=""
+          formats={['avif', 'webp']}
+          widths={[320, 480]}
+          sizes="12rem"
+          loading="eager"
+        />
       </div>
+    )}
+    <div>
+      <h1>Página não encontrada</h1>
+      <p>Esta carta não está no baralho.</p>
+      <p>
+        <a href="/">Voltar ao início</a>
+      </p>
     </div>
   </section>
 </Layout>
 
 <style>
-  .perdida {
+  .nao-achada {
     display: grid;
-    gap: 2.5rem;
+    gap: var(--s-7);
     align-items: center;
     justify-items: start;
   }
-  .perdida :global(.perdida__carta) {
-    rotate: -6deg;
-    margin: 1rem;
-  }
   @media (min-width: 48rem) {
-    .perdida {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 4rem;
-      min-height: 60vh;
+    .nao-achada {
+      grid-template-columns: auto 1fr;
     }
+  }
+  .nao-achada__carta {
+    width: 12rem;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--raio-carta);
+    border: var(--traco) solid var(--ouro);
+  }
+  .nao-achada__carta :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 </style>

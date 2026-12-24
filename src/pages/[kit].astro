@@ -1,10 +1,9 @@
 ---
-// /_kit — vitrine interna dos componentes v8 (noindex, fora do sitemap).
+// /_kit — vitrine interna dos componentes v7 (noindex, fora do sitemap).
 // Arquivos com "_" não viram rota no Astro; o parâmetro dinâmico contorna isso.
 import type { GetStaticPaths } from 'astro';
 import Layout from '../layouts/Layout.astro';
-import CartaBaralho from '../components/CartaBaralho.astro';
-import CostasBaralho from '../components/CostasBaralho.astro';
+import CartaArcano from '../components/CartaArcano.astro';
 import Numeros from '../components/Numeros.astro';
 import FichaTecnica from '../components/FichaTecnica.astro';
 import LinksProjeto from '../components/LinksProjeto.astro';
@@ -13,32 +12,31 @@ import Indice from '../components/Indice.astro';
 import DiagramaPlataforma from '../components/DiagramaPlataforma.astro';
 import Timeline from '../components/Timeline.astro';
 import SkillGroup from '../components/SkillGroup.astro';
-import { getMarcos, getProjeto, getProjetosVisiveis } from '../ui/baralho';
+import { getMarcos, getProjeto, getProjetosVisiveis, getRoteiro } from '../lib/conteudo';
 
 export const getStaticPaths = (() => [{ params: { kit: '_kit' } }]) satisfies GetStaticPaths;
 
 const visiveis = await getProjetosVisiveis();
+const [planejado] = await getRoteiro(1);
 const emDev = visiveis.find((p) => p.status === 'em-desenvolvimento');
 const ledger = await getProjeto('ledger-api');
 const marcos = await getMarcos();
-const exemplos = [ledger, emDev].filter((p) => p !== undefined);
+const exemplos = [planejado, emDev, ledger].filter((p) => p !== undefined);
 ---
 
 <Layout titulo="Kit de componentes" descricao="Vitrine interna dos componentes do portfólio." noindex>
-  <div class="mesa kit">
+  <div class="px kit">
     <h1>Kit</h1>
     <p>Use o botão de tema no topo para conferir os dois temas.</p>
 
-    <h2>CartaBaralho: estados, miniatura e costas</h2>
+    <h2>CartaArcano — três estados</h2>
     <div class="kit__cartas">
       {exemplos.map((p) => (
         <figure>
-          <CartaBaralho projeto={p} />
+          <CartaArcano projeto={p} />
           <figcaption class="mono">status: {p.status}</figcaption>
         </figure>
       ))}
-      {ledger && <CartaBaralho projeto={ledger} mini />}
-      <CostasBaralho />
     </div>
 
     {ledger && (

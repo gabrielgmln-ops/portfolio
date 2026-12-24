@@ -1,15 +1,14 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
-import CartaBaralho from '../../components/CartaBaralho.astro';
+import CartaArcano from '../../components/CartaArcano.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
 import Numeros from '../../components/Numeros.astro';
 import FichaTecnica from '../../components/FichaTecnica.astro';
 import GaleriaProjeto from '../../components/GaleriaProjeto.astro';
 import LinksProjeto from '../../components/LinksProjeto.astro';
-import { getEstudo, getPerfil, getProjeto, getProjetosVisiveis, type Project } from '../../ui/baralho';
-import { AVISO_DEMO, SLUG_COPAS } from '../../ui/copas';
-import { formatarData, isoData, mesAno, ROTULO_STATUS } from '../../ui/formato';
+import { getEstudo, getPerfil, getProjeto, getProjetosVisiveis, type Project } from '../../lib/conteudo';
+import { formatarData, isoData, ROTULO_STATUS } from '../../ui/formato';
 
 export const getStaticPaths = (async () => {
   const visiveis = await getProjetosVisiveis();
@@ -21,37 +20,32 @@ const projeto = (await getProjeto(slug)) as Project;
 const perfil = getPerfil();
 const estudo = await getEstudo(slug);
 
-const temResultado = estudo?.secoes.some((s) => s.titulo === 'Resultado') ?? false;
-const entradas = projeto.changelog.length;
-
 // Só campos do contrato; o que não existe não vira seção (CaseStudy as filtra).
 const secoes = [
   // Com corpo escrito, a prova detalhada está nele; o resumo de `prova` só aparece sem corpo.
   { id: 'testes', titulo: 'Testes', texto: estudo ? undefined : projeto.prova },
-  // idem: se o corpo já tem "Resultado", a linha curta não repete a seção (nem o id)
-  { id: 'resultado', titulo: 'Resultado', texto: temResultado ? undefined : projeto.resultado },
+  { id: 'resultado', titulo: 'Resultado', texto: projeto.resultado },
 ];
-const sobretitulo = [projeto.carta?.nome, ROTULO_STATUS[projeto.status]].filter(Boolean).join(' · ');
-const descricao = projeto.resumo ?? `${projeto.titulo}, projeto de ${perfil.nome}.`;
+const descricao = projeto.resumo ?? `${projeto.arcano.nome} — ${projeto.titulo}, projeto de ${perfil.nome}.`;
+const mes = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
+const mesAno = (d: Date): string => `${mes.format(d).replace('.', '')}/${d.getUTCFullYear()}`;
 ---
 
 <Layout titulo={`${projeto.titulo} · ${perfil.nome}`} descricao={descricao} og={`/og/${projeto.slug}.png`}>
-  <article class="proj mesa">
+  <article class="proj px">
     <header class="proj__topo">
-      <CartaBaralho
+      <CartaArcano
         projeto={projeto}
-        tamanho="grande"
-        estatica
-        etiqueta={projeto.stackCurta?.split(' · ')[0]}
-        carregar="eager"
+        prioridade
+        sizes="(max-width: 48rem) 60vw, 16rem"
         vt={`carta-${projeto.slug}`}
         class="proj__capa"
       />
       <div class="proj__dados">
-        <p class="sobretitulo">
-          {sobretitulo}
+        <span class="mono proj__arcano">
+          {projeto.arcano.numeral} · {projeto.arcano.nome} · {ROTULO_STATUS[projeto.status]}
           {projeto.medidoEm && <> em {mesAno(projeto.medidoEm)}</>}
-        </p>
+        </span>
         <h1>{projeto.titulo}</h1>
         {projeto.resumo && <p class="proj__resumo">{projeto.resumo}</p>}
         {projeto.papel && <p class="proj__papel">{projeto.papel}</p>}
@@ -62,7 +56,7 @@ const descricao = projeto.resumo ?? `${projeto.titulo}, projeto de ${perfil.nome
     </header>
 
     {projeto.imagens && projeto.imagens.length > 0 && (
-      <GaleriaProjeto imagens={projeto.imagens} nota={projeto.slug === SLUG_COPAS ? AVISO_DEMO : undefined} />
+      <GaleriaProjeto imagens={projeto.imagens} nota="Demonstração, com dados fictícios" />
     )}
 
     <CaseStudy secoes={secoes} corpo={estudo?.secoes}>
@@ -79,7 +73,7 @@ const descricao = projeto.resumo ?? `${projeto.titulo}, projeto de ${perfil.nome
       <section class="s" aria-labelledby="titulo-changelog">
         <div class="rotulo mono">
           <h2 id="titulo-changelog">Changelog</h2>
-          <span>{entradas === 1 ? '1 entrada' : `${entradas} entradas`}</span>
+          <span>{projeto.changelog.length === 1 ? '1 entrada' : `${projeto.changelog.length} entradas`}</span>
         </div>
         <ol class="changelog mono">
           {[...projeto.changelog]
@@ -98,18 +92,13 @@ const descricao = projeto.resumo ?? `${projeto.titulo}, projeto de ${perfil.nome
 
 <style>
   .proj {
-    padding-block: clamp(1.5rem, 5vw, 3.5rem) 2rem;
+    padding-top: clamp(2rem, 6vw, 5rem);
   }
   .proj__topo {
     display: grid;
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: start;
     margin-bottom: clamp(3rem, 7vw, 6rem);
-  }
-  @media (max-width: 47.99rem) {
-    .proj__topo :global(.proj__capa) {
-      --carta-l: 12rem; /* o título aparece já na primeira tela */
-    }
   }
   @media (min-width: 48rem) {
     .proj__topo {
@@ -120,19 +109,29 @@ const descricao = projeto.resumo ?? `${projeto.titulo}, projeto de ${perfil.nome
       top: 2rem;
     }
   }
+  .proj__topo :global(.proj__capa) {
+    --w: clamp(11rem, 50vw, 16rem);
+  }
+  .proj__arcano {
+    color: var(--ouro);
+  }
   h1 {
-    margin: 0.75rem 0 1rem;
-    font: 800 clamp(2.25rem, 4.5vw, 3.5rem) / 1.05 var(--serifa);
+    margin: 0.5rem 0 1rem;
+    font: 300 var(--t-destaque) / 0.95 var(--serifa);
+    letter-spacing: -0.045em;
   }
   .proj__resumo {
     color: var(--texto-2);
     max-width: 52ch;
-    font-size: 1.125rem;
+    font-size: 1.15rem;
   }
   .proj__papel {
     color: var(--texto-3);
     max-width: 60ch;
     font-size: 0.95rem;
+  }
+  .proj__dados :global(.ficha-t) {
+    max-width: 40rem;
   }
   .proj__medido {
     color: var(--texto-3);

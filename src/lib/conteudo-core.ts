@@ -1,6 +1,7 @@
 // Funções puras do contrato: recebem entradas já carregadas. Sem runtime do Astro.
-import { CARTA_PERFIL, NAIPES, VALORES, cartaDoSlug } from '../content/baralho';
-import type { CartaProjeto, GithubInfo, GrupoNaipe, ImagemProjeto, Milestone, Naipe, Project } from '../types';
+import type { ImageMetadata } from 'astro';
+import { arcanoDef } from '../content/arcanos';
+import type { Arcano, Carta, GithubInfo, ImagemProjeto, Milestone, Project } from '../types';
 import { PENDENTE, type DadosMarco, type DadosProjeto } from './validacao';
 
 export const TETO_ROTEIRO = 4;
@@ -13,6 +14,8 @@ export interface EntradaProjeto {
   body?: string | undefined;
 }
 export interface Recursos {
+  artes: Record<string, ImageMetadata>; // nome do arquivo -> imagem
+  verso: ImageMetadata;
   lerGithub?: (repo: string) => GithubInfo | undefined;
   aviso?: Aviso;
 }
@@ -39,6 +42,12 @@ export function limparPendentes<T>(v: T, aviso: Aviso = avisoPadrao, caminho = '
   return v;
 }
 
+export function montarArcano(id: DadosProjeto['arcano'], artes: Record<string, ImageMetadata>): Arcano {
+  const d = arcanoDef(id);
+  const arte = d.arte ? artes[d.arte] : undefined;
+  return { id: d.id, numeral: d.numeral, nome: d.nome, ...(arte ? { arte } : {}) };
+}
+
 /** `src` passa por referência (é o objeto do Astro). [PENDENTE] no alt retira a imagem; na legenda, só a legenda. */
 export function montarImagens(imagens: DadosProjeto['imagens'], aviso: Aviso = avisoPadrao): ImagemProjeto[] {
   return (imagens ?? []).flatMap(({ src, alt, legenda }, i) => {
@@ -56,7 +65,6 @@ export function montarProjeto(e: EntradaProjeto, r: Recursos): Project {
   const { imagens: brutas, ...resto } = e.data;
   const d = limparPendentes(resto, avisar);
   const imagens = montarImagens(brutas, avisar);
-  const cartaBaralho = d.status === 'planejado' ? undefined : cartaDoSlug(d.slug);
   const concluido = d.status === 'concluido';
   const github = d.githubRepo && r.lerGithub ? r.lerGithub(d.githubRepo) : undefined;
   const p: Project = {
@@ -65,6 +73,7 @@ export function montarProjeto(e: EntradaProjeto, r: Recursos): Project {
     ordem: d.ordem,
     status: d.status,
     trilha: d.trilha,
+    arcano: montarArcano(d.arcano, r.artes),
     tecnologias: d.tecnologias,
     competencias: d.competencias,
     estudoDeCaso: d.estudoDeCaso,
@@ -72,7 +81,6 @@ export function montarProjeto(e: EntradaProjeto, r: Recursos): Project {
     atualizadoEm: d.atualizadoEm,
     changelog: d.changelog,
   };
-  if (cartaBaralho) p.carta = cartaBaralho;
   if (imagens.length) p.imagens = imagens;
   if (d.resumo !== undefined) p.resumo = d.resumo;
   if (d.papel !== undefined) p.papel = d.papel;
@@ -135,38 +143,14 @@ export function competencias(visiveis: readonly Project[]): Record<string, Proje
   return out;
 }
 
-/** planejado (ou sem carta na tabela) → undefined */
-export function cartaProjeto(p: Project): CartaProjeto | undefined {
-  if (p.status === 'planejado' || !p.carta) return undefined;
-  const concluido = p.status === 'concluido';
-  return {
-    carta: p.carta,
-    estado: concluido ? 'revelada' : 'em-desenvolvimento',
-    rotulo: `${p.carta.nome}: ${p.titulo}, ${concluido ? 'concluído' : 'em desenvolvimento'}`,
-  };
-}
-
-/** Grupos na ordem ♠ ♦ ♥ ♣, por valor, sem grupo vazio. O coringa (sem naipe) e o Rei de Copas ficam fora. */
-export function mao(visiveis: readonly Project[]): GrupoNaipe[] {
-  const posicao = (p: Project) => (p.carta?.valor ? VALORES.indexOf(p.carta.valor) : VALORES.length);
-  return NAIPES.map(({ naipe, titulo, descricao }) => ({
-    naipe,
-    titulo,
-    descricao,
-    projetos: visiveis
-      .filter((p) => p.status !== 'planejado' && p.carta?.naipe === naipe && p.carta.id !== CARTA_PERFIL)
-      .sort((a, b) => posicao(a) - posicao(b)),
-  })).filter((g) => g.projetos.length > 0);
-}
-
-export function contagem(visiveis: readonly Project[]): { total: number; porNaipe: Record<Naipe, number> } {
-  const porNaipe: Record<Naipe, number> = { espadas: 0, ouros: 0, copas: 0, paus: 0 };
-  let total = 0;
-  for (const g of mao(visiveis)) {
-    porNaipe[g.naipe] = g.projetos.length;
-    total += g.projetos.length;
-  }
-  return { total, porNaipe };
+export function carta(p: Project, verso: ImageMetadata): Carta {
+  const a = p.arcano;
+  const base = `Carta ${a.numeral}, ${a.nome}`;
+  const cena = arcanoDef(a.id).cena;
+  if (p.status === 'planejado') return { arcano: a, estado: 'verso', imagem: verso, verso, alt: `${base} — verso` };
+  const imagem = a.arte ?? verso;
+  const alt = a.arte ? (cena ? `${base}: ${cena}` : base) : `${base} — verso`;
+  return { arcano: a, estado: p.status === 'concluido' ? 'revelada' : 'em-desenvolvimento', imagem, verso, alt };
 }
 
 export function marcos(ms: readonly { data: DadosMarco }[]): Milestone[] {

@@ -1,5 +1,5 @@
-// Formatação compartilhada pela interface (datas UTC, rótulos de status, títulos).
-import type { Status } from './baralho';
+// Formatação compartilhada pela interface (datas UTC, rótulos de status).
+import type { Project, Status } from '../lib/conteudo';
 
 const dataLonga = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
@@ -7,13 +7,10 @@ const dataLonga = new Intl.DateTimeFormat('pt-BR', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-const mesLongo = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const mes = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
+const mesAno = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export const formatarData = (d: Date): string => dataLonga.format(d).replace(/\./g, '');
-export const formatarMes = (d: Date): string => mesLongo.format(d).replace(/\./g, '');
-/** "out/2026" */
-export const mesAno = (d: Date): string => `${mes.format(d).replace('.', '')}/${d.getUTCFullYear()}`;
+export const formatarMes = (d: Date): string => mesAno.format(d).replace(/\./g, '');
 export const isoData = (d: Date): string => d.toISOString().slice(0, 10);
 
 export const ROTULO_STATUS: Record<Status, string> = {
@@ -22,8 +19,16 @@ export const ROTULO_STATUS: Record<Status, string> = {
   concluido: 'concluído',
 };
 
-/** Separa a última palavra, que vai em itálico dourado nos títulos de seção. */
-export function partirTitulo(t: string): [string, string] {
-  const i = t.lastIndexOf(' ');
-  return i < 0 ? ['', t] : [t.slice(0, i), t.slice(i + 1)];
+/** "A Justiça, VIII — Ledger API, concluído" */
+export function nomeAcessivel(p: Project): string {
+  return `${p.arcano.nome}, ${p.arcano.numeral} — ${p.titulo}, ${ROTULO_STATUS[p.status]}`;
+}
+
+/** Ponto onde o número medido aparece no texto do resultado; undefined → não anima. */
+export function partirResultado(p: Project): { antes: string; numero: string; depois: string } | undefined {
+  if (p.resultado === undefined || p.resultadoNumero === undefined) return undefined;
+  const numero = p.resultadoNumero.toLocaleString('pt-BR');
+  const i = p.resultado.indexOf(numero);
+  if (i < 0) return undefined;
+  return { antes: p.resultado.slice(0, i), numero, depois: p.resultado.slice(i + numero.length) };
 }
