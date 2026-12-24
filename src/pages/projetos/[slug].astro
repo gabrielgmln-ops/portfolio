@@ -8,6 +8,7 @@ import FichaTecnica from '../../components/FichaTecnica.astro';
 import GaleriaProjeto from '../../components/GaleriaProjeto.astro';
 import LinksProjeto from '../../components/LinksProjeto.astro';
 import { getEstudo, getPerfil, getProjeto, getProjetosVisiveis, type Project } from '../../lib/conteudo';
+import { LARGURAS_CAPA, SIZES_CAPA } from '../../ui/capa';
 import { formatarData, isoData, ROTULO_STATUS } from '../../ui/formato';
 
 export const getStaticPaths = (async () => {
@@ -37,7 +38,8 @@ const mesAno = (d: Date): string => `${mes.format(d).replace('.', '')}/${d.getUT
       <CartaArcano
         projeto={projeto}
         prioridade
-        sizes="(max-width: 48rem) 60vw, 16rem"
+        sizes={SIZES_CAPA}
+        widths={LARGURAS_CAPA}
         vt={`carta-${projeto.slug}`}
         class="proj__capa"
       />

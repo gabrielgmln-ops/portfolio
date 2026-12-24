@@ -6,6 +6,7 @@ import DiagramaPlataforma from '../components/DiagramaPlataforma.astro';
 import Indice from '../components/Indice.astro';
 import PreviaCursor from '../components/PreviaCursor.astro';
 import { getEstudo, getPerfil, getProjeto, getProjetosVisiveis } from '../lib/conteudo';
+import { LARGURAS_CAPA, SIZES_CAPA } from '../ui/capa';
 
 const perfil = getPerfil();
 const plataforma = await getProjeto('bank-platform');
@@ -21,7 +22,7 @@ const descricao = plataforma?.resumo ?? `A plataforma bancária sintética que u
   <article class="plat px">
     <header class="plat__topo">
       {plataforma && (
-        <CartaArcano projeto={plataforma} prioridade sizes="(max-width: 48rem) 60vw, 16rem" class="plat__carta" />
+        <CartaArcano projeto={plataforma} prioridade sizes={SIZES_CAPA} widths={LARGURAS_CAPA} class="plat__carta" />
       )}
       <div>
         {plataforma && (
